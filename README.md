@@ -1,8 +1,28 @@
-# Old Phone Laptop Dashboard
+# Android–Windows Control Plane
 
-Turn an old Android phone into a USB dashboard and control panel for a Windows laptop. Monitor your PC, see Windows alerts, approve Codex requests, and keep clocks and work tools visible without taking up space on your main screen. Built on [PhoneBox](https://github.com/ersinkoc/phonebox) and tested in portrait and landscape on a Xiaomi Redmi 6A with Windows 11.
+Turn an old Android phone into a USB control panel for your Windows laptop. Use it as a trackpad, switch virtual desktops, check GPU temperature, or respond to a Codex permission request while your work stays full-screen.
+
+Built on [PhoneBox](https://github.com/ersinkoc/phonebox), the project includes 15 screens that adapt to portrait and landscape. Tested on a Xiaomi Redmi 6A with Windows 11.
 
 ![Laptop performance on the Redmi 6A, with CPU, GPU, memory, and GPU temperature graphs](assets/laptop-preview.png)
+
+## How it works
+
+The Windows agent collects system metrics and runs the actions you choose. The phone renders the dashboard and sends touch input back over the same USB connection.
+
+```mermaid
+flowchart LR
+    Metrics["Windows system metrics"] --> Agent["PhoneBox agent"]
+    Collectors["Node.js collectors and PowerShell scripts"] -->|Local HTTP| Agent
+    Agent -->|Telemetry and alerts over USB| Panel["Android dashboard"]
+    Panel -->|Gestures and shortcut IDs over USB| Agent
+    Agent -->|Mouse and keyboard input| Windows["Active Windows app"]
+    Agent <-->|Permission requests and decisions| Codex["Codex hook"]
+```
+
+For example, tapping **Copy** sends a shortcut ID to the agent. The agent presses Ctrl+C in the active Windows app. **Paste** works the same way with Ctrl+V, so the clipboard contents stay on the laptop.
+
+The dashboard uses bundled fonts and images. Charts keep one minute of samples in memory while open. The laptop handles internet access for public feeds, site checks, and Vercel status.
 
 ## Screens
 
@@ -24,8 +44,6 @@ Turn an old Android phone into a USB dashboard and control panel for a Windows l
 | Services | Website availability and optional Vercel production deployment status. |
 | Today | An optional Outlook agenda, daily checklist, and Pomodoro timer. |
 
-The charts use real PhoneBox telemetry and hold up to a minute of samples in memory while the widget is open. The interface uses local fonts and images, static styling, and color for the chart traces. The Windows agent serves the panel locally over USB. Public feeds, site checks, and Vercel access need internet only on the laptop.
-
 ## Set up the USB connection
 
 1. Install the Windows agent and Android app from the official [PhoneBox releases](https://github.com/ersinkoc/phonebox/releases). The responsive layouts were tested with PhoneBox 0.11.1, a USB data cable, and ADB. [PhoneBox installation guide](https://github.com/ersinkoc/phonebox#install)
@@ -37,8 +55,8 @@ The charts use real PhoneBox telemetry and hold up to a minute of samples in mem
 Run the installers you want from a PowerShell 7 session while PhoneBox is running. The usage and GitHub collectors also require Node.js 18 or newer. Replace the GitHub login with the public profile you want to display.
 
 ```powershell
-git clone https://github.com/PRABHMANNAT/old-phone-laptop-dashboard.git
-cd old-phone-laptop-dashboard
+git clone https://github.com/PRABHMANNAT/android-windows-control-plane.git
+cd android-windows-control-plane
 
 pwsh -NoProfile -File .\Install-ClockPage.ps1
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
@@ -102,8 +120,8 @@ The Windows notification bridge uses Windows notification access and starts at s
 For example, enter these commands in the appropriate PhoneBox widgets using your own paths and IDs. A 10-minute refresh for deployments and a 15-minute refresh for the agenda are enough for a desk display.
 
 ```powershell
-& 'C:\path\to\old-phone-laptop-dashboard\examples\Get-VercelProductionStatus.ps1' -ProjectId 'prj_first','prj_second' -TeamId 'team_example'
-& 'C:\path\to\old-phone-laptop-dashboard\examples\Get-OutlookAgenda.ps1'
+& 'C:\path\to\android-windows-control-plane\examples\Get-VercelProductionStatus.ps1' -ProjectId 'prj_first','prj_second' -TeamId 'team_example'
+& 'C:\path\to\android-windows-control-plane\examples\Get-OutlookAgenda.ps1'
 ```
 
 ## Keep the panel on

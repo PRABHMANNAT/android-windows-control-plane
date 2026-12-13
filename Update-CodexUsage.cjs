@@ -76,7 +76,7 @@ async function update() {
   if (!next.globalResets?.fetchedAt || now - next.globalResets.fetchedAt >= 10 * 60_000) {
     try {
       const response = await request(source, {
-        headers: { "User-Agent": "PhoneBox-Codex-Usage/1.0 (+https://github.com/PRABHMANNAT/phonebox-dual-clock)", Accept: "application/json" },
+        headers: { "User-Agent": "PhoneBox-Codex-Usage/1.0 (+https://github.com/PRABHMANNAT/android-windows-control-plane)", Accept: "application/json" },
       });
       next.globalResets = globalResets(await response.json(), now);
     } catch (error) {
