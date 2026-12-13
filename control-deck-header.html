@@ -23,8 +23,8 @@
   nav { display: flex; align-items: center; gap: 7px; }
   button {
     min-height: 43px; padding: 4px clamp(7px, 2vw, 18px); white-space: nowrap;
-    border: 1px solid #484848; border-radius: 8px;
-    background: #242424; color: #fafafa; font: 570 clamp(12px, 2.8vw, 15px) Geist, Roboto, sans-serif;
+    border: 1px solid #3a4048; border-radius: 12px;
+    background: #23262b; color: #fafafa; font: 550 clamp(12px, 2.8vw, 15px) Geist, Roboto, sans-serif;
     touch-action: manipulation;
   }
   button:focus-visible { outline: 2px solid #fafafa; outline-offset: 2px; }
@@ -38,7 +38,7 @@
     background: #0b0d0f;
   }
   body[data-view="system"] header { padding: 0 6px; border-color: #282b2e; }
-  body[data-view="system"] h1 { font-size: clamp(14px, 2.4vw, 17px); font-weight: 570; }
+  body[data-view="system"] h1 { font-size: clamp(16px, 2.6vw, 19px); font-weight: 610; }
   body[data-view="system"] nav { display: none; }
   .action-grid {
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -72,14 +72,20 @@
   .action-grid > button[data-armed="true"] small { color: #f1cfaa; }
   @media (max-aspect-ratio: 1/1) {
     body[data-view="system"] { grid-template-rows: auto minmax(0, 1fr); }
-    body[data-view="system"] header { flex-wrap: wrap; padding-block: 8px; }
-    .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(112px, auto); }
+    body[data-view="system"] header { padding-block: 12px; }
+    body[data-view="system"] h1 { font-size: 21px; }
+    .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(105px, 1fr)); }
+    .action-grid strong { font-size: 13px; }
+    .action-grid > button { justify-content: start; padding-top: min(3.2vh, 22px); gap: 8px; }
   }
-  @media (max-width: 355px) {
+  @media (max-width: 510px) {
     header { gap: 6px; }
     nav { gap: 4px; }
     button { padding-inline: 6px; }
-    body[data-view="media"] h1 { font-size: 14px; }
+    body[data-view="media"] header { flex-direction: column; justify-content: center; align-items: stretch; gap: 9px; }
+    body[data-view="media"] h1 { font-size: 18px; }
+    body[data-view="media"] button { flex: 1; font-size: 12px; }
+    body[data-view="media"] .wide-label { display: none; }
   }
 </style>
 </head>
@@ -89,8 +95,8 @@
   <nav aria-label="Laptop actions">
     <button class="audio-only" data-page="laptop-media-system" type="button" disabled>Media &amp; Sound →</button>
     <button class="media-only" data-page="laptop-control-deck" type="button" disabled>← Audio</button>
-    <button class="media-only" data-shortcut="laptop-deck-sound-settings" type="button" disabled>Sound settings</button>
-    <button class="media-only" data-page="laptop-system-controls" type="button" disabled>Laptop Controls →</button>
+    <button class="media-only" data-shortcut="laptop-deck-sound-settings" type="button" disabled>Sound<span class="wide-label"> settings</span></button>
+    <button class="media-only" data-page="laptop-system-controls" type="button" disabled><span class="wide-label">Laptop </span>Controls →</button>
   </nav>
 </header>
 <main class="action-grid system-only" aria-label="Windows shortcuts">

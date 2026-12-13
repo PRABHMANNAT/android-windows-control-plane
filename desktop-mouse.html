@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackpad controls</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; color: #f6f7f9;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+    -webkit-tap-highlight-color: transparent; user-select: none;
+  }
+  nav { display: grid; height: 100%; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  [hidden] { display: none; }
+  button {
+    display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+    min-width: 0; border: 1px solid #36383d; border-radius: 11px; padding: 0;
+    background: #222429; color: inherit; touch-action: manipulation;
+    font: 500 clamp(9px, 9vw, 13px)/1.1 Roboto, "Segoe UI", sans-serif;
+    letter-spacing: -.015em; white-space: nowrap;
+  }
+  svg {
+    width: min(20vw, 7vh); height: min(20vw, 7vh); fill: none;
+    stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .primary { background: #f3f5f8; color: #111317; border-color: #fff; }
+  .mode { background: #192434; color: #afd3ff; border-color: #31445c; }
+  button:active { background: #a8cdff; color: #0c1e36; }
+  button:focus-visible { outline: 2px solid #82bdff; outline-offset: -2px; }
+  @media (max-width: 90px), (max-height: 225px) {
+    button span { display: none; }
+    svg { width: min(28vw, 10vh); height: min(28vw, 10vh); }
+  }
+  @media (min-aspect-ratio: 2/1) {
+    body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    nav { grid-template-rows: 1fr; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    button { font-size: clamp(9px, 3vw, 14px); }
+    button span { display: block; }
+    svg { width: min(6vw, 21vh); height: min(6vw, 21vh); }
+  }
+</style>
+</head>
+<body>
+<nav aria-label="Edit" id="edit">
+  <button class="primary" data-key="copy">
+    <svg><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3h7a3 3 0 0 1 3 2"/></svg>
+    <span>Copy</span>
+  </button>
+  <button data-key="paste">
+    <svg><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8m-8 4h5"/></svg>
+    <span>Paste</span>
+  </button>
+  <button data-key="select">
+    <svg><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 3"/><path d="m7.5 12 3 3 6-6"/></svg>
+    <span>Select all</span>
+  </button>
+  <button data-key="undo">
+    <svg><path d="M9 4 3 10l6 6M4 10h9c5 0 7 3 7 8v1"/></svg>
+    <span>Undo</span>
+  </button>
+  <button data-key="redo">
+    <svg><path d="m15 4 6 6-6 6m5-6h-9c-5 0-7 3-7 8v1"/></svg>
+    <span>Redo</span>
+  </button>
+  <button class="mode" data-show="desks" aria-label="Virtual desktops">
+    <svg><rect x="2" y="4" width="15" height="11" rx="2"/><path d="M7 18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2"/></svg>
+    <span>Desks</span>
+  </button>
+</nav>
+<nav aria-label="Virtual desktops" id="desks" hidden>
+  <button class="primary" data-key="create" aria-label="New desktop">
+    <svg><path d="M12 4v16M4 12h16"/></svg>
+    <span>New</span>
+  </button>
+  <button data-key="previous" aria-label="Previous desktop">
+    <svg><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    <span>Previous</span>
+  </button>
+  <button data-key="next" aria-label="Next desktop">
+    <svg><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+    <span>Next</span>
+  </button>
+  <button data-key="overview">
+    <svg><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M4 20h6m4 0h6"/></svg>
+    <span>Task view</span>
+  </button>
+  <button data-page="laptop-media-system">
+    <svg><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>
+    <span>Media</span>
+  </button>
+  <button class="mode" data-show="edit">
+    <svg><path d="M4 20h4L21 7l-4-4L4 16v4Zm10-14 4 4"/></svg>
+    <span>Edit</span>
+  </button>
+</nav>
+<nav aria-label="Mouse buttons" id="mouse">
+  <button class="primary" data-key="left" aria-label="Left click">
+    <svg><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14m-7 0V2"/><path fill="currentColor" d="M6 9a6 6 0 0 1 6-6v6Z"/></svg>
+    <span>Left</span>
+  </button>
+  <button data-key="right" aria-label="Right click">
+    <svg><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10h14m-7 0V2"/><path fill="currentColor" d="M18 9a6 6 0 0 0-6-6v6Z"/></svg>
+    <span>Right</span>
+  </button>
+  <button data-key="double" aria-label="Double click">
+    <svg><path d="m9 9 12 5-5 2-2 5Z" fill="currentColor"/><path d="M9 2v3M2 9h3M4 4l2 2m6 0 2-2m-8 8-2 2"/></svg>
+    <span>Double</span>
+  </button>
+  <button data-key="middle" aria-label="Middle click">
+    <svg><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v5" stroke-width="3"/></svg>
+    <span>Middle</span>
+  </button>
+  <button data-key="back">
+    <svg><path d="m14 5-7 7 7 7"/></svg>
+    <span>Back</span>
+  </button>
+  <button class="mode" data-show="more">
+    <svg><circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/></svg>
+    <span>More</span>
+  </button>
+</nav>
+<nav aria-label="More controls" id="more" hidden>
+  <button data-key="switch" aria-label="Switch apps">
+    <svg><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>
+    <span>Switch</span>
+  </button>
+  <button data-key="enter">
+    <svg><path d="M20 5v10H4m5-5-5 5 5 5"/></svg>
+    <span>Enter</span>
+  </button>
+  <button data-key="escape">
+    <svg><path d="m6 6 12 12M18 6 6 18"/></svg>
+    <span>Esc</span>
+  </button>
+  <button data-page="laptop-system-controls">
+    <svg><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+    <span>Controls</span>
+  </button>
+  <button data-key="forward">
+    <svg><path d="m10 5 7 7-7 7"/></svg>
+    <span>Forward</span>
+  </button>
+  <button class="mode" data-show="mouse">
+    <svg><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>
+    <span>Mouse</span>
+  </button>
+</nav>
+<script>
+  document.querySelectorAll('svg').forEach(icon => {
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('aria-hidden', 'true');
+  });
+  document.querySelectorAll('button').forEach(button => {
+    if (!button.hasAttribute('aria-label')) button.setAttribute('aria-label', button.textContent.trim());
+    const action = button.dataset;
+    button.disabled = !window.phonebox && !action.show;
+    button.addEventListener('click', () => {
+      if (action.show) {
+        button.closest('nav').hidden = true;
+        document.getElementById(action.show).hidden = false;
+      } else if (action.page) window.phonebox.goto(action.page);
+      else window.phonebox.run('desktop-' + action.key);
+    });
+  });
+</script>
+</body>
+</html>

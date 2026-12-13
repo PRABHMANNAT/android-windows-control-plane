@@ -1,6 +1,6 @@
 # Old Phone Laptop Dashboard
 
-Turn an old Android phone into a USB dashboard and control panel for a Windows laptop. Monitor your PC, see Windows alerts, approve Codex requests, and keep clocks and work tools visible without taking up space on your main screen. Built on [PhoneBox](https://github.com/ersinkoc/phonebox) and tested in landscape on a Xiaomi Redmi 6A with Windows 11.
+Turn an old Android phone into a USB dashboard and control panel for a Windows laptop. Monitor your PC, see Windows alerts, approve Codex requests, and keep clocks and work tools visible without taking up space on your main screen. Built on [PhoneBox](https://github.com/ersinkoc/phonebox) and tested in portrait and landscape on a Xiaomi Redmi 6A with Windows 11.
 
 ![Laptop performance on the Redmi 6A, with CPU, GPU, memory, and GPU temperature graphs](assets/laptop-preview.png)
 
@@ -8,11 +8,12 @@ Turn an old Android phone into a USB dashboard and control panel for a Windows l
 
 | Screen | What it shows |
 | --- | --- |
-| World Clock | Large 12-hour clocks and local dates for India and Sydney, with monochrome landmark photos. The phone handles Sydney daylight saving time. |
-| Laptop | CPU load, GPU load, memory use, and GPU temperature in a 2×2 grid. |
-| Storage & Network | C: free space and separate download and upload traces in two full-height panels. |
+| World Clock | Large 12-hour clocks and local dates for India and Sydney, with faded landmark photos. The phone handles Sydney daylight saving time. |
+| Laptop | CPU load, GPU load, memory use, and GPU temperature in a 2×2 grid or four stacked charts. |
+| Storage & Network | Free space on drive C and separate download and upload traces in two panels. |
 | Audio Controls | Large microphone mute, speaker volume and mute, and audio output controls. |
 | Media & Sound | Media playback, per-app audio levels, and Windows Sound settings. |
+| Desktops & Mouse | A wide trackpad with dedicated clicks, editing shortcuts and virtual desktop controls. |
 | Laptop Controls | Twelve app-style Windows shortcuts on one screen, including capture, display recovery, notifications, and closing apps. |
 | AI & Apps | Sixteen shortcuts to installed Windows apps and AI websites, with an editable grid. |
 | Websites | Thirteen browser shortcuts for mail, messaging, social media, and work in one grid. |
@@ -27,7 +28,7 @@ The charts use real PhoneBox telemetry and hold up to a minute of samples in mem
 
 ## Set up the USB connection
 
-1. Install the Windows agent and Android app from the official [PhoneBox releases](https://github.com/ersinkoc/phonebox/releases). The tested setup used PhoneBox 0.10.20, a USB data cable, and ADB. [PhoneBox installation guide](https://github.com/ersinkoc/phonebox#install)
+1. Install the Windows agent and Android app from the official [PhoneBox releases](https://github.com/ersinkoc/phonebox/releases). The responsive layouts were tested with PhoneBox 0.11.1, a USB data cable, and ADB. [PhoneBox installation guide](https://github.com/ersinkoc/phonebox#install)
 2. Enable USB debugging on the phone, connect it, and confirm the laptop's debugging prompt on the phone. Run `adb devices` and confirm it shows the phone as `device`.
 3. Open PhoneBox and check that the agent and panel can communicate. The scripts use `http://127.0.0.1:8765`. Leave optional Wi-Fi access off for a USB-only setup.
 
@@ -42,19 +43,35 @@ cd old-phone-laptop-dashboard
 pwsh -NoProfile -File .\Install-ClockPage.ps1
 pwsh -NoProfile -File .\Install-LaptopStats.ps1
 pwsh -NoProfile -File .\Install-ControlDeck.ps1
+pwsh -NoProfile -File .\Install-DesktopMouse.ps1
 pwsh -NoProfile -File .\Install-AiLauncher.ps1
 pwsh -NoProfile -File .\Install-AiLauncher.ps1 -Screen Websites
 pwsh -NoProfile -File .\Install-AiLauncher.ps1 -Screen Projects
 pwsh -NoProfile -File .\Install-CodexUsage.ps1
 pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
 pwsh -NoProfile -File .\Install-Notifications.ps1
+pwsh -NoProfile -File .\Install-ResponsiveLayout.ps1
 ```
 
+## Portrait and landscape
+
+Run [Install-ResponsiveLayout.ps1](Install-ResponsiveLayout.ps1) last, including after reinstalling individual screens. It enables automatic rotation in PhoneBox and assigns portrait positions to the installed dashboard widgets. To lock the panel, run the script with `-Orientation portrait` or `-Orientation landscape`. Use `-Orientation auto` to follow the phone again.
+
+In portrait, India sits above Sydney, the laptop charts stack, and the contribution calendar wraps into two bands. Laptop Controls uses three columns. The launchers keep their saved visibility settings across both layouts. The trackpad sits above two rows of buttons in portrait and beside two columns on the left in landscape.
+
 The clock installer makes World Clock the first page and the home screen. The laptop installer updates the Desk page and inserts Storage & Network after it. Open `clock.html` in a browser to preview the clocks. [Storage & Network on the Redmi 6A](assets/storage-network-preview.png)
+
+Use a local portrait WebP for the India clock with `pwsh -NoProfile -File .\Install-ClockPage.ps1 -GoldenTempleWebp "C:\path\to\temple.webp"`. PhoneBox embeds the file in the clock page for offline display.
 
 ## Control the laptop
 
 ![Laptop Controls on the Redmi 6A with twelve illustrated shortcuts in two rows](assets/laptop-controls-preview.png)
+
+**Desktops & Mouse** requires Control Deck. Slide on the trackpad to move, tap to click, hold and move to drag, or scroll with two fingers or the right edge. Tap with two fingers to right-click.
+
+The first group has Copy, Paste, Select all, Undo and Redo. Tap **Desks** for virtual desktops, Task View and Media, then **Edit** to return. The second has left, right, double and middle clicks plus Back. Tap **More** for app switching, Enter, Escape, Forward and Laptop Controls. **Mouse** restores the click buttons.
+
+The installer enables PhoneBox mouse input and builds [MouseClick.cs](MouseClick.cs) with the Windows .NET Framework compiler. The local helper runs once per click and exits. Copy and Paste use the Windows clipboard through Ctrl+C and Ctrl+V.
 
 The Control Deck installer adds three adjacent pages after the laptop screens. On **Audio Controls**, **Microphone** toggles the default input and displays its mute state. **Volume** follows the default playback output. Switch to headphones or another device from **Audio output** when Windows lists it.
 
@@ -91,11 +108,11 @@ For example, enter these commands in the appropriate PhoneBox widgets using your
 
 ## Keep the panel on
 
-Use landscape mode and enable PhoneBox's **Keep awake** and **Open on connect** options. For steady full brightness, set Android's manual brightness to maximum, turn off PhoneBox's automatic brightness and Night mode, and set **Idle dim** to `0`. Use PhoneBox's Windows startup option or start the agent at Windows sign-in. [PhoneBox display and startup guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
+Enable PhoneBox's **Keep awake** and **Open on connect** options in either orientation. For steady brightness, choose a manual brightness level on Android, turn off PhoneBox's automatic brightness and Night mode, and set **Idle dim** to `0`. Use PhoneBox's Windows startup option or start the agent at Windows sign-in. [PhoneBox display and startup guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
 
 ## Data and credits
 
 - The Codex collector keeps two days of quota samples on the laptop. Its daily budget estimates how much allowance can be used per day until the next reset. The public feed refreshes at sign-in and every 15 minutes. A reset announcement may apply only to the accounts and limits named in the notice. [NextReset dataset](https://nextreset.org/developers/#dataset-codex) · [OpenAI Codex reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
 - The GitHub collector refreshes at sign-in and hourly using public data. The contribution calendar includes multiple kinds of activity. The commit chart uses indexed default-branch commits by author date in UTC. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
 - Geist is bundled for offline rendering under the [SIL Open Font License](assets/geist-OFL.txt).
-- The cropped monochrome clock photos are by Raavimohantydelhi and Tim Sheerman-Chase. [Golden Temple original and CC BY-SA 4.0 license](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [Sydney Opera House original and CC BY 2.0 license](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg)
+- The bundled clock photos are by Raavimohantydelhi and Tim Sheerman-Chase. [Golden Temple original and CC BY-SA 4.0 license](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [Sydney Opera House original and CC BY 2.0 license](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg)

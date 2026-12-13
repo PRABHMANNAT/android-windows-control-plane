@@ -24,16 +24,12 @@
     grid-template-rows: minmax(0, 1fr);
     height: 100%;
     overflow: hidden;
-    border: 1px solid #282828;
-    border-radius: clamp(12px, 3vmin, 28px);
-    background: #080808;
   }
   .clock {
     position: relative;
     min-width: 0;
     overflow: hidden;
   }
-  .clock + .clock { border-inline-start: 1px solid #303030; }
   .clock-photo {
     position: absolute;
     inset: auto 0 0;
@@ -42,15 +38,24 @@
     height: 62%;
     object-fit: cover;
     object-position: 50% 37%;
-    opacity: .68;
+    opacity: .72;
+    filter: saturate(.48);
+  }
+  .clock[data-custom-temple] .clock-photo {
+    object-position: 50% 37%;
+    filter: saturate(.64);
   }
   .clock::after {
     content: "";
     position: absolute;
     inset: 38% 0 0;
-    background: linear-gradient(to bottom, #080808, rgba(8, 8, 8, .84) 17%,
-        rgba(8, 8, 8, .14) 57%, rgba(8, 8, 8, .2) 80%, #080808 100%);
+    background: linear-gradient(to bottom, #080808, rgba(8, 8, 8, .86) 19%,
+        rgba(8, 8, 8, .16) 58%, rgba(8, 8, 8, .18) 79%, #080808 100%);
     pointer-events: none;
+  }
+  .clock[data-custom-temple]::after {
+    background: linear-gradient(to bottom, #080808, rgba(8, 8, 8, .58) 18%,
+        rgba(8, 8, 8, .16) 46%, rgba(8, 8, 8, .18) 79%, #080808 100%);
   }
   .clock-face {
     position: relative;
@@ -63,10 +68,10 @@
   }
   .place {
     margin: 0;
-    color: #dadada;
+    color: #edeef0;
     font-size: clamp(13px, 2.45vw, 32px);
     font-weight: 500;
-    letter-spacing: .045em;
+    letter-spacing: .015em;
   }
   .hour {
     font-size: min(15.6vw, 31vh);
@@ -83,7 +88,8 @@
     align-items: center;
     justify-content: center;
     gap: .25em .75em;
-    color: #c8c8c8;
+    color: #e1e3e6;
+    text-shadow: 0 1px 4px #000;
     font-size: clamp(11px, 1.9vw, 25px);
     line-height: 1.35;
   }
@@ -96,6 +102,18 @@
   .date {
     padding-inline-start: .75em;
     border-inline-start: 1px solid #767676;
+  }
+  @media (orientation: portrait) {
+    .clocks {
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .clock-face { padding-top: 3vh; row-gap: 1vh; }
+    .place { font-size: min(5.4vw, 3.2vh); }
+    .hour { font-size: min(31vw, 15.2vh); }
+    .context { font-size: min(4.4vw, 2.4vh); }
+    .clock-photo { height: 64%; }
+    .clock::after { inset-block-start: 36%; }
   }
 </style>
 </head>
