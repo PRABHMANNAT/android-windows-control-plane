@@ -32,7 +32,8 @@ $fullScreens = @('dual-clock','desk','laptop-storage','laptop-system-controls',
     'ai-launcher','web-launcher','project-launcher','usage','github-activity')
 $updated = 0
 foreach ($page in $settings.pages) {
-    if ($page.id -in $fullScreens) {
+    $timer = $page.id -eq 'focus' -and $page.widgets[0].id -eq 'focus-timer'
+    if ($page.id -in $fullScreens -or $timer) {
         if ($page.widgets.Count -ne 1 -or $page.widgets[0].type -ne 'html') { continue }
         $stack = [ordered]@{ $page.widgets[0].id = 12 }
     } elseif ($stacks.ContainsKey($page.id)) {
@@ -53,7 +54,7 @@ foreach ($page in $settings.pages) {
         $row += $stack[$id]
     }
     $page | Add-Member -NotePropertyName upright -NotePropertyValue $true -Force
-    if ($page.id -in 'services','focus','notifications') {
+    if (-not $timer -and $page.id -in 'services','focus','notifications') {
         $page | Add-Member -NotePropertyName appearance -NotePropertyValue @{
             style = 'flat'; gap = 8; pagePadding = 8; padding = 12; radius = 14
             font = 'sans'; fontScale = 120; textColor = '#F4F6FA'; border = $true; shadow = $false

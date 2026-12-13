@@ -42,7 +42,7 @@ The dashboard uses bundled fonts and images. Charts keep one minute of samples i
 | GitHub | A public profile contribution heatmap, seven days of public commits, and recent commit details. |
 | Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
 | Services | Website availability and optional Vercel production deployment status. |
-| Today | An optional Outlook agenda, daily checklist, and Pomodoro timer. |
+| Focus Timer | A countdown with five presets, custom durations, and a gallery of the Five Takhts. |
 
 ## Set up the USB connection
 
@@ -68,6 +68,7 @@ pwsh -NoProfile -File .\Install-AiLauncher.ps1 -Screen Projects
 pwsh -NoProfile -File .\Install-CodexUsage.ps1
 pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
 pwsh -NoProfile -File .\Install-Notifications.ps1
+pwsh -NoProfile -File .\Install-FocusTimer.ps1
 pwsh -NoProfile -File .\Install-ResponsiveLayout.ps1
 ```
 
@@ -111,17 +112,25 @@ Run `pwsh -NoProfile -File .\Install-Notifications.ps1 -EnableCodexApprovals`, t
 
 The Windows notification bridge uses Windows notification access and starts at sign-in. The inbox mirrors new toast text. **Clear** clears the phone's inbox. Actions on other Windows apps and the original notifications stay in Windows.
 
-## Add Services and Today
+## Focus Timer
+
+Run [Install-FocusTimer.ps1](Install-FocusTimer.ps1) to replace the original Today page in place. The installer backs up its layout under `%LOCALAPPDATA%\PhoneBox\dashboard` and leaves Outlook and the checklist data alone. If the page is absent, the installer adds a new screen.
+
+Choose **25 min** for a focus session and **5 min** for a break. You start each session yourself. The other presets are **45 min**, **1 hr**, and **90 min**. Tap **Custom** to set a duration from one second to 23 hours, 59 minutes and 59 seconds. Hold a plus or minus button to advance quickly. Pause a running session to change its length. Reset returns to the selected duration.
+
+The photo changes every 15 seconds while this screen is visible. Each of the Five Takhts has one photo. Tap its thumbnail to jump to it. The Golden Temple clock tower appears once per rotation as a separate background. Use the small pause button on the photo to hold the current view independently of the countdown. The slideshow resumes when the screen reloads. The bell enables a short completion chime, muted by default. Keep the page open for sound. The timer saves its deadline, last manually selected Takht and sound preference to the local agent.
+
+The installer embeds all six photos for offline use. The timer frames each photo to fit the available space in portrait and landscape.
+
+## Add Services
 
 - For **Services**, add a PhoneBox **Website status** widget with the URLs you want to check. Add a **Command** widget for [Get-VercelProductionStatus.ps1](examples/Get-VercelProductionStatus.ps1) using its absolute path, your Vercel project IDs, and a team ID if the projects belong to a team. The helper expects an installed, signed-in Vercel CLI and only lists deployments. [Vercel CLI API command](https://vercel.com/docs/cli/api)
-- For **Today**, add the native **Checklist** and **Pomodoro** widgets. For upcoming events, add a **Command** widget that runs [Get-OutlookAgenda.ps1](examples/Get-OutlookAgenda.ps1) from its absolute path. It uses a configured classic Outlook desktop profile and shows up to four events over seven days. It shows private entries as `Busy`.
 - For **weather and controls**, add PhoneBox's native Weather widget to any page. Add the laptop shortcuts you want available on the connected phone. [PhoneBox widgets and controls](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
 
-For example, enter these commands in the appropriate PhoneBox widgets using your own paths and IDs. A 10-minute refresh for deployments and a 15-minute refresh for the agenda are enough for a desk display.
+Enter this command in the deployment widget using your own path and IDs. A 10-minute refresh is enough for a desk display.
 
 ```powershell
 & 'C:\path\to\android-windows-control-plane\examples\Get-VercelProductionStatus.ps1' -ProjectId 'prj_first','prj_second' -TeamId 'team_example'
-& 'C:\path\to\android-windows-control-plane\examples\Get-OutlookAgenda.ps1'
 ```
 
 ## Keep the panel on
@@ -130,6 +139,7 @@ Enable PhoneBox's **Keep awake** and **Open on connect** options in either orien
 
 ## Data and credits
 
+- Focus Timer uses [Akal Takht Sahib at night](https://commons.wikimedia.org/wiki/File:2017_illuminated_Akal_Takht_west_side_entrance_Golden_temple_Amritsar.jpg) by Ms Sarah Welch, via Wikimedia Commons under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app frames the 960-pixel preview to fit the screen. The other five photos are from the project owner's selections.
 - The Codex collector keeps two days of quota samples on the laptop. Its daily budget estimates how much allowance can be used per day until the next reset. The public feed refreshes at sign-in and every 15 minutes. A reset announcement may apply only to the accounts and limits named in the notice. [NextReset dataset](https://nextreset.org/developers/#dataset-codex) · [OpenAI Codex reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
 - The GitHub collector refreshes at sign-in and hourly using public data. The contribution calendar includes multiple kinds of activity. The commit chart uses indexed default-branch commits by author date in UTC. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
 - Geist is bundled for offline rendering under the [SIL Open Font License](assets/geist-OFL.txt).

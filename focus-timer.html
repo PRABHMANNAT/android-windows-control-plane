@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus timer</title>
+<style>
+@font-face{font-family:Geist;src:url("assets/geist-latin.woff2") format("woff2");font-weight:100 900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#080808;color:#fffaf2;font:500 min(2.2vw,4.4vh) Geist,system-ui,sans-serif;user-select:none}
+button{font:inherit;cursor:pointer;color:inherit;border:0;padding:0;background:none;touch-action:manipulation}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.63}
+[hidden]{display:none!important}
+svg{display:block;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{height:100%;display:grid;grid-template-rows:1fr 14% 27%;padding:0 3vw 3vh;gap:2.4vh;background:radial-gradient(ellipse at 13% 20%,#211d19,transparent 70%)}
+#scene{position:absolute;top:0;right:0;width:54%;height:61%;overflow:hidden}
+#frame{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%)}
+#scene img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+#rotate{position:absolute;top:1.5vh;right:1.5vw;z-index:2;width:44px;height:44px;display:grid;place-items:center}
+#rotate svg{background:#09090899;border:1px solid #ffffff40;border-radius:50%;padding:8px;width:32px;height:32px;stroke:none;fill:white}
+#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080808,transparent 45%)}
+#location{position:absolute;bottom:16%;right:3vw;z-index:1;display:flex;align-items:center;gap:.45em;color:white;font-size:.84em;text-shadow:0 1px 4px #000,0 0 9px #000}
+.session{display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;width:47%;gap:1.9vh;padding-top:1vh}
+#status{font-size:1em;font-weight:550;letter-spacing:.015em;display:flex;align-items:center;gap:.55em;color:#ffdda3}
+#time{font-size:min(14.25vw,25vh);line-height:23.5vh;font-weight:440;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:.045em}
+#time.long{font-size:min(10.8vw,20.5vh)}
+#time.wide{font-size:min(9.2vw,18vh)}
+.track{height:3px;width:82%;border-radius:4px;background:#ffffff29;overflow:hidden}
+#progress{width:100%;height:100%;background:#f8cc88;border-radius:4px;transform-origin:left}
+.actions, .confirm{display:flex;align-items:center;justify-content:center;gap:1.6vw}
+.actions button,.confirm button,.picker button{display:flex;align-items:center;justify-content:center;height:min(13vh,7vw);border-radius:10em;background:#ffffff13;box-shadow:inset 0 0 0 1px #ffffff12}
+.actions button{width:min(13vh,7vw)}
+button.primary{background:linear-gradient(#ffe8bb,#f4c581);color:#251909;font-weight:680;gap:.48em;min-width:19vw}
+.primary svg{fill:currentColor;stroke:none;width:1em}
+#sound[aria-pressed=true]{color:#ffda9e}
+.presets,.gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vw;position:relative}
+.presets button{border-radius:4vh;background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffff1f;font-weight:550}
+.presets button[aria-pressed=true]{background:#3d2f1d;color:#ffe2b0;box-shadow:inset 0 0 0 1px #f5c47c}
+.gallery{grid-template-columns:repeat(5,1fr)}
+.gallery button{position:relative;overflow:hidden;border-radius:3.3vh}
+.gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gallery span{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 36%,#000d);padding-bottom:6%;font-size:.86em;font-weight:600;text-shadow:0 1px 3px #000}
+.gallery button:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff24}
+.gallery button[aria-pressed=true]:after{box-shadow:inset 0 0 0 2px #ffd591}
+.editor{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#121110;gap:5vh;z-index:2}
+h1{font-size:1.4em;margin:0;font-weight:550}
+.picker{display:flex;gap:5vw;text-align:center}
+.picker div{display:flex;flex-direction:column;align-items:center;gap:1vh}
+.picker button{width:15vw;font-size:1.6em}
+.picker output{font-size:3.3em;font-weight:450;font-variant-numeric:tabular-nums;line-height:1.1}
+.picker small{font-size:.85em;color:#ebc78f}
+.confirm button{width:22vw}
+@media(max-aspect-ratio: 6/5){
+ body{font-size:min(4.5vw,2.9vh)}
+ main{padding:0 4vw 3vh;grid-template-rows:1fr 16% 15%;gap:2.6vh}
+ #scene{width:100%;height:33%}
+ #frame{-webkit-mask-image:linear-gradient(0deg,transparent,#000 42%)}
+ #scene:after{background:linear-gradient(0deg,#08080855,transparent 42%)}
+ #location{bottom:16%;right:4vw}
+ .session{width:100%;padding:0;height:55%;align-self:end;gap:1.7vh}
+ #time{font-size:min(29vw,15vh);line-height:14vh}
+ #time.long{font-size:min(22vw,13vh)}
+ #time.wide{font-size:min(19vw,11vh)}
+ .actions,.confirm{gap:3vw}
+ .actions button,.confirm button,.picker button{width:min(14vw,8vh);height:min(14vw,8vh)}
+ button.primary{min-width:40vw}
+ .confirm button,.confirm button.primary{min-width:28vw}
+ .presets{grid-template-columns:repeat(3,1fr);gap:1.2vh 2vw}
+ .gallery{gap:1.4vw}
+ .gallery button{border-radius:2.5vw}
+ .gallery span{font-size:min(3vw,2vh);padding-bottom:1.2vh}
+ .picker button{width:23vw}
+}
+</style>
+<body>
+<main>
+  <div id="scene">
+    <div id="frame"><img id="photo" src="assets/takhts/clock-tower.webp" data-crop="0,33,100,49" alt="Golden Temple clock tower"></div>
+    <button id="rotate" aria-label="Pause slideshow"><svg viewBox="0 0 20 20"><path id="rotationIcon"/></svg></button>
+    <div id="location"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span id="place">Golden Temple · Amritsar</span></div>
+  </div>
+  <section class="session" aria-label="Timer">
+    <div id="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m6 2 2-2m-8 9 3-4"/></svg><span id="label" role="status">Focus timer</span></div>
+    <div id="time" role="timer">25:00</div>
+    <div class="track"><div id="progress"></div></div>
+    <div class="actions">
+      <button id="reset" aria-label="Reset timer"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 1 8"/></svg></button>
+      <button id="toggle" class="primary"><svg viewBox="0 0 20 20"><path id="symbol"/></svg><span id="action">Start</span></button>
+      <button id="sound" aria-label="Completion chime" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 17h16c-3-3-2-6-2-8a6 6 0 0 0-12 0c0 2 1 5-2 8Zm6 3a2.3 2.3 0 0 0 4 0"/><path id="mute" d="M3 3l18 18"/></svg></button>
+    </div>
+  </section>
+  <div class="presets" role="group" aria-label="Duration">
+    <button data-seconds="300">5 min</button>
+    <button data-seconds="1500">25 min</button>
+    <button data-seconds="2700">45 min</button>
+    <button data-seconds="3600">1 hr</button>
+    <button data-seconds="5400">90 min</button>
+    <button id="custom">Custom</button>
+  </div>
+  <div class="gallery" role="group" aria-label="Five Takhts · choose background">
+    <button data-place="Akal Takht Sahib · Amritsar"><img alt="Sri Akal Takht Sahib" src="assets/takhts/akal-night.jpg" data-crop="12,1,78,66"><span>Akal</span></button>
+    <button data-place="Kesgarh Sahib · Anandpur Sahib"><img alt="Takht Sri Kesgarh Sahib" src="assets/takhts/kesgarh.webp" data-crop="8,45,92,51"><span>Kesgarh</span></button>
+    <button data-place="Patna Sahib · Patna"><img alt="Takht Sri Patna Sahib" src="assets/takhts/patna.webp" data-crop="0,13,100,65"><span>Patna</span></button>
+    <button data-place="Hazur Sahib · Nanded"><img alt="Takht Sri Hazur Sahib" src="assets/takhts/hazur.webp" data-crop="0,30,100,51"><span>Hazur</span></button>
+    <button data-place="Damdama Sahib · Talwandi Sabo"><img alt="Takht Sri Damdama Sahib" src="assets/takhts/damdama.webp" data-crop="30,24,59,68"><span>Damdama</span></button>
+  </div>
+</main>
+<section class="editor" role="dialog" aria-modal="true" aria-labelledby="heading" hidden>
+  <h1 id="heading">Custom timer</h1>
+  <div class="picker"></div>
+  <div class="confirm"><button id="cancel">Cancel</button><button id="clear">Clear</button><button id="set" class="primary">Set timer</button></div>
+</section>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const presets = [...document.querySelectorAll('[data-seconds]')];
+const gallery = [...document.querySelectorAll('[data-place]')];
+const photo = $('photo');
+const thumbs = gallery.map(b => b.querySelector('img'));
+// The last slide is the Golden Temple clock tower, outside the five selectors.
+const slides = [...thumbs,photo].map((img,i) => ({
+  src: img.src, crop: img.dataset.crop,
+  place: gallery[i]?.dataset.place ?? $('place').textContent
+}));
+
+// Frame the same subject box inside a wide backdrop and a narrow portrait tile.
+// Only the viewport changes. Keep the top of domes in frame when height is limited.
+function fit(img) {
+  if (!img.naturalWidth) return;
+  const crop = img.dataset.crop.split(',').map(Number);
+  const [x,y,w,h] = crop;
+  const box = img.parentElement;
+  const width = box.clientWidth, height = box.clientHeight;
+  if (!width || !height) return;
+  const scale = Math.max(width/(img.naturalWidth*w),height/(img.naturalHeight*h));
+  const unitX = img.naturalWidth*scale, unitY = img.naturalHeight*scale;
+  Object.assign(img.style,{
+    width:unitX*100+'px',height:unitY*100+'px',
+    left:(width-unitX*w)/2-unitX*x+'px',
+    top:(height-unitY*h)*.06-unitY*y+'px',visibility:'visible'
+  });
+}
+const resize = new ResizeObserver(entries => {
+  for (const entry of entries) fit(entry.target.querySelector('img'));
+});
+for (const img of [...thumbs,photo]) {
+  img.onload = () => fit(img);
+  resize.observe(img.parentElement);
+  if (img.complete) fit(img);
+}
+let current = 0, scene = 0, rotating = true, onScreen = true, nextPhoto;
+function schedulePhoto() {
+  clearTimeout(nextPhoto);
+  if (rotating && onScreen && !document.hidden && !document.querySelector('main').hidden)
+    nextPhoto = setTimeout(() => displaySlide((current+1)%slides.length),15000);
+}
+function displaySlide(index) {
+  current = index;
+  const slide = slides[index];
+  photo.dataset.crop = slide.crop;
+  photo.alt = slide.place;
+  photo.src = slide.src;
+  if (photo.complete) fit(photo);
+  $('place').textContent = slide.place;
+  gallery.forEach((b,i) => b.setAttribute('aria-pressed', i === index));
+  schedulePhoto();
+}
+function backdrop(index) {
+  // Saved selections are one-based. Zero is the default view.
+  scene = index;
+  displaySlide(Math.max(0,index-1));
+}
+gallery.forEach((b,i) => b.onclick = () => {
+  backdrop(i+1);
+  saveOptions();
+});
+function rotationControl() {
+  $('rotate').setAttribute('aria-label',rotating ? 'Pause slideshow' : 'Play slideshow');
+  $('rotationIcon').setAttribute('d',rotating ? 'M4 2h4v16H4zM12 2h4v16h-4z' : 'M4 1L19 10 4 19Z');
+  schedulePhoto();
+}
+$('rotate').onclick = () => { rotating = !rotating; rotationControl(); };
+rotationControl();
+document.addEventListener('visibilitychange',schedulePhoto);
+new IntersectionObserver(([entry]) => {
+  onScreen = entry.isIntersecting;
+  schedulePhoto();
+}).observe($('frame'));
+let audio, audible = false;
+function prime() {
+  if (!audible || !window.AudioContext) return;
+  audio ||= new AudioContext();
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+}
+function chime() {
+  if (!audible || !audio) return;
+  const tone = audio.createOscillator(), volume = audio.createGain();
+  tone.frequency.value = 660;
+  volume.gain.setValueAtTime(.12,audio.currentTime);
+  volume.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+1.35);
+  tone.connect(volume).connect(audio.destination);
+  tone.start(); tone.stop(audio.currentTime+1.4);
+}
+function bell(on) {
+  audible = on;
+  $('sound').setAttribute('aria-pressed',on);
+  $('mute').style.display = on ? 'none' : '';
+}
+$('sound').onclick = () => { bell(!audible); prime(); saveOptions(); };
+
+let duration = 1500, remaining = duration, end = 0, tick;
+function draw() {
+  clearTimeout(tick);
+  if (end) {
+    const ms = end - Date.now();
+    remaining = Math.max(0, Math.ceil(ms/1000));
+    if (remaining) tick = setTimeout(draw, ms - (remaining-1)*1000 + 5);
+    else { end = 0; chime(); }
+  }
+  const hours = Math.floor(remaining/3600);
+  $('time').className = hours >= 10 ? 'wide' : hours ? 'long' : '';
+  $('time').textContent = (hours ? hours + ':' : '') + pad(Math.floor(remaining/60)%60) + ':' + pad(remaining%60);
+  $('progress').style.transform = 'scaleX(' + Math.min(1,remaining/duration) + ')';
+  const paused = remaining && !end && remaining !== duration;
+  $('label').textContent = !remaining ? 'Time’s up' : paused ? 'Paused' : duration === 300 ? 'Short break' : 'Focus timer';
+  $('action').textContent = end ? 'Pause' : !remaining ? 'Again' : paused ? 'Resume' : 'Start';
+  $('symbol').setAttribute('d',end ? 'M4 2h4v16H4zM12 2h4v16h-4z' : 'M4 2Q4 0 6 1L19 9Q20 10 19 11L6 19Q4 20 4 18Z');
+  let matched = false;
+  for (const b of presets) {
+    const active = +b.dataset.seconds === duration;
+    matched ||= active;
+    b.setAttribute('aria-pressed',active);
+    b.disabled = !!end;
+  }
+  $('custom').setAttribute('aria-pressed',!matched);
+  $('custom').disabled = !!end;
+}
+function choose(seconds) {
+  duration = remaining = seconds;
+  end = 0;
+  draw(); saveTimer();
+}
+presets.forEach(b => b.onclick = () => choose(+b.dataset.seconds));
+$('reset').onclick = () => choose(duration);
+$('toggle').onclick = () => {
+  prime();
+  if (end) {
+    remaining = Math.max(0,Math.ceil((end-Date.now())/1000));
+    end = 0;
+  } else {
+    end = Date.now() + (remaining || duration)*1000;
+  }
+  draw(); saveTimer();
+};
+
+// The sandbox cannot use localStorage. Save only on taps, via PhoneBox's numeric
+// shortcut bridge. Restore once per frame so an old echo cannot rewind a session.
+const bridge = window.phonebox;
+let haveTimer = false, haveOptions = false;
+function saveTimer() {
+  haveTimer = true;
+  // Whole seconds are an absolute deadline or paused time. Five decimal
+  // places hold the original length, up to 86,399 seconds.
+  bridge?.run('focus-save', (end ? Math.round(end/1000) : remaining) + duration/100000);
+}
+function saveOptions() {
+  haveOptions = true;
+  bridge?.run('focus-style',scene + (audible ? 6 : 0));
+}
+backdrop(0); draw();
+bridge?.on('push', data => {
+  const value = data?.['focus-session']?.data;
+  const style = data?.['focus-style']?.data;
+  if (!haveOptions && Number.isInteger(style) && style >= 0 && style < 12) {
+    haveOptions = true; backdrop(style%6); bell(style >= 6);
+  }
+  if (haveTimer || !Number.isFinite(value) || value < 0) return;
+  const whole = Math.floor(value), total = Math.round((value-whole)*100000);
+  if (!total || total >= 86400 || (whole > total && whole < 1e9)) return;
+  haveTimer = true;
+  duration = total;
+  end = whole >= 1e9 ? whole*1000 : 0;
+  remaining = end ? 0 : whole;
+  draw();
+});
+
+const editor = document.querySelector('.editor'), picker = document.querySelector('.picker');
+let draft = [0,0,0], repeat;
+function seconds() { return draft[0]*3600 + draft[1]*60 + draft[2]; }
+function updatePicker() {
+  picker.querySelectorAll('output').forEach((o,i) => o.value = pad(draft[i]));
+  $('set').disabled = !seconds();
+}
+function stopRepeat() { clearTimeout(repeat); }
+['Hours','Minutes','Seconds'].forEach((unit,i) => {
+  const col = document.createElement('div');
+  col.innerHTML = '<button>+</button><output></output><small>'+unit+'</small><button>−</button>';
+  col.querySelectorAll('button').forEach((btn,j) => {
+    btn.setAttribute('aria-label',(j ? 'Decrease ' : 'Increase ')+unit);
+    const step = () => {
+      const limit = i ? 60 : 24;
+      draft[i] = (draft[i]+limit+(j ? -1 : 1))%limit;
+      updatePicker();
+    };
+    btn.onpointerdown = e => {
+      btn.setPointerCapture(e.pointerId);
+      stopRepeat(); step();
+      repeat = setTimeout(function next(){ step(); repeat = setTimeout(next,100); },450);
+    };
+    btn.onlostpointercapture = btn.onpointercancel = btn.onpointerup = stopRepeat;
+    btn.onclick = e => { if (!e.detail) step(); };
+  });
+  picker.append(col);
+});
+function edit(open) {
+  stopRepeat();
+  editor.hidden = !open;
+  document.querySelector('main').hidden = open;
+  schedulePhoto();
+  if (open) {
+    draft = [Math.floor(duration/3600),Math.floor(duration/60)%60,duration%60];
+    updatePicker(); picker.querySelector('button').focus();
+  } else $('custom').focus();
+}
+$('custom').onclick = () => edit(true);
+$('cancel').onclick = () => edit(false);
+$('clear').onclick = () => { draft.fill(0); updatePicker(); };
+$('set').onclick = () => { if (seconds()) { choose(seconds()); edit(false); } };
+document.onkeydown = e => { if (e.key === 'Escape' && !editor.hidden) edit(false); };
+</script>
+</body>
+</html>
