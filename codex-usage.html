@@ -4,168 +4,235 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Codex usage</title>
+<title>Codex and Claude usage</title>
 <style>
-  :root { color-scheme: dark; font: 14px Roboto, "Segoe UI", system-ui, sans-serif; }
+  @font-face {
+    font-family: Geist;
+    src: url("assets/geist-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  :root {
+    color-scheme: dark; font: 14px Geist, Roboto, "Segoe UI", system-ui, sans-serif;
+    --bg: #060709; --s1: #0f1216; --s2: #151920; --s3: #1c2129;
+    --line: rgba(255, 255, 255, .075); --line2: rgba(255, 255, 255, .13);
+    --ink: #f4f6f9; --ink2: #c8ced7; --mute: #8b94a1;
+    --mint: #7ff0c4; --amber: #ffb067; --red: #ff6f7d;
+  }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { background: #101112; color: #f3f3f1; }
+  body { background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
   .dashboard {
     display: grid;
-    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(6px, 2vmin, 12px);
     height: 100%;
-    overflow: hidden;
-    border: 1px solid #353736;
-    border-radius: clamp(10px, 3vmin, 24px);
-    font-size: clamp(11px, 3.42vmin, 20px);
+    padding: clamp(6px, 2vmin, 12px);
+    font-size: clamp(11px, 3.3vmin, 19px);
   }
   .panel {
-    min-width: 0;
-    min-height: 0;
-    padding: clamp(11px, 3.8vmin, 28px);
+    min-width: 0; min-height: 0;
+    padding: clamp(10px, 3.2vmin, 22px);
     display: grid;
+    border: 1px solid var(--line); border-radius: 1.3em;
+    background: linear-gradient(180deg, var(--s2), var(--s1));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+    position: relative; overflow: hidden;
   }
-  .account { grid-template-rows: auto minmax(0, 1fr) auto; }
-  .public {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    row-gap: .65em;
-    border-inline-start: 1px solid #353736;
-    background: #191b1b;
+  .account { grid-template-rows: auto minmax(0, 1fr) auto; row-gap: .5em; }
+  .account::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 50% at 50% 48%, color-mix(in srgb, var(--arc, var(--mint)) 10%, transparent), transparent 70%);
   }
-  header, .details, .history-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75em;
-    min-width: 0;
+  .public { grid-template-rows: auto auto minmax(0, 1fr) auto; row-gap: .7em; }
+  header, .history-top { display: flex; align-items: center; justify-content: space-between; gap: .75em; min-width: 0; }
+  h2, h3, p { margin: 0; }
+  .eyebrow {
+    display: block; color: var(--mute); font-size: .62em; font-weight: 650; letter-spacing: .2em; text-transform: uppercase;
   }
-  h2, p { margin: 0; }
-  h2 { font-size: 1.32em; font-weight: 550; letter-spacing: -.025em; }
-  .muted, .detail-label { color: #b3b8b6; }
-  select {
-    color: #c6cbc8;
-    background: transparent;
-    font: inherit;
-    border: 1px solid #464b48;
-    border-radius: .45em;
-    padding: .29em .56em;
+  h2 { font-size: 1.18em; font-weight: 600; letter-spacing: -.025em; margin-top: .15em; }
+  .muted, .detail-label { color: var(--mute); }
+  .plan {
+    padding: .3em .7em; border: 1px solid var(--line2); border-radius: 99px; color: var(--ink2); font-size: .74em; font-weight: 600;
   }
-  select { max-width: 45%; }
-  select option { background: #191b1b; }
-  .ring-wrap { display: grid; place-items: center; min-height: 0; }
+  .segments {
+    display: flex; padding: 2px; gap: 2px; border: 1px solid var(--line); border-radius: .8em; background: rgba(255, 255, 255, .03);
+  }
+  .segments button {
+    min-height: 32px; padding: 0 .8em; border: 0; border-radius: .6em; background: transparent;
+    color: var(--ink2); font-size: .78em; font-weight: 600; white-space: nowrap;
+  }
+  .segments button[aria-pressed="true"] { background: var(--s3); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
+
+  /* Segmented gauge: a conic sweep cut into a hundred ticks. */
+  .ring-wrap { position: relative; display: grid; place-items: center; min-height: 0; }
   .ring {
     --sweep: 0deg;
-    --arc: #a6efcc;
-    display: grid;
-    place-items: center;
-    inline-size: min(46vh, 24vw);
-    max-block-size: calc(100% - .45em);
+    position: relative;
+    display: grid; place-items: center;
+    inline-size: min(52vh, 25vw);
+    max-block-size: 100%;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: conic-gradient(from calc(360deg - var(--sweep)),
-        var(--arc) 0deg var(--sweep), #363a38 var(--sweep) 360deg);
-    font-variant-numeric: tabular-nums;
+    background: conic-gradient(from 0deg, var(--arc, var(--mint)) 0deg var(--sweep), rgba(255, 255, 255, .08) var(--sweep) 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent 84%, #000 calc(84% + 1px));
+    mask: radial-gradient(farthest-side, transparent 84%, #000 calc(84% + 1px));
+  }
+  .ring::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: repeating-conic-gradient(from -.6deg, var(--s1) 0deg 1.2deg, transparent 1.2deg 3.6deg);
   }
   .ring-inner {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    width: 90%;
-    height: 90%;
-    background: #101112;
-    border-radius: 50%;
+    position: absolute; inset: 0; margin: auto;
+    inline-size: min(52vh, 25vw); max-block-size: 100%; aspect-ratio: 1;
+    display: grid; align-content: center; justify-items: center; text-align: center;
+    font-variant-numeric: tabular-nums;
   }
-  .remaining { font-size: clamp(21px, 9vh, 72px); line-height: .99; letter-spacing: -.07em; }
-  .ring-label { color: #c5cac7; margin-top: .34em; font-size: .86em; }
-  .details { border-top: 1px solid #343735; padding-top: .6em; align-items: start; }
-  .details > div { min-width: 0; }
-  .details > div:nth-child(2) { text-align: center; }
-  .details > div:last-child { text-align: right; }
-  .detail-label { font-size: .82em; display: block; }
-  .detail-value { display: block; margin-top: .24em; color: #f3f3f1; font-size: 1.12em; font-variant-numeric: tabular-nums; }
-  .detail-date { display: block; margin-top: .16em; font-size: .77em; color: #aeb3b0; }
-  .reset-overview {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .66em;
+  .remaining { font-size: clamp(22px, 10vh, 74px); font-weight: 450; line-height: .95; letter-spacing: -.06em; }
+  .remaining small { font-size: .45em; color: var(--ink2); letter-spacing: -.02em; margin-left: .05em; }
+  .ring-label { color: var(--ink2); margin-top: .45em; font-size: .78em; font-weight: 550; }
+  .details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45em; position: relative; }
+  .details > div {
+    min-width: 0; padding: .55em .65em; border-radius: .8em;
+    background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px var(--line);
   }
+  .detail-label { font-size: .62em; display: block; letter-spacing: .16em; text-transform: uppercase; font-weight: 650; }
+  .detail-value {
+    display: block; margin-top: .3em; color: var(--ink); font-size: 1.08em; font-weight: 580;
+    font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap;
+  }
+  .detail-date { display: block; margin-top: .15em; font-size: .7em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .reset-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55em; }
   .reset-card {
-    min-width: 0; padding: .68em .8em; border: 1px solid #363e39;
-    border-radius: .65em; background: #222624;
+    min-width: 0; padding: .65em .8em; border-radius: .9em;
+    background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px var(--line);
   }
   .reset-card > strong {
-    display: block; margin-block: .24em .12em; font-size: 1.28em; font-weight: 550;
-    line-height: 1.15; letter-spacing: -.035em;
+    display: block; margin-block: .3em .15em; font-size: 1.15em; font-weight: 600;
+    line-height: 1.15; letter-spacing: -.03em;
   }
-  .reset-card .muted { display: block; font-size: .8em; }
-  .reset-card[data-active="true"] { border-color: #647e6e; }
-  .reset-card[data-active="true"] strong { color: #dbeee1; }
-  .history {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    min-height: 0;
+  .reset-card .muted { display: block; font-size: .74em; }
+  .reset-card[data-active="true"] {
+    background: linear-gradient(180deg, rgba(127, 240, 196, .1), rgba(127, 240, 196, .03));
+    box-shadow: inset 0 0 0 1px rgba(127, 240, 196, .35);
   }
-  .history-top { min-height: 1.55em; padding-bottom: .23em; }
-  .history-top h3 { margin: 0; font-size: .94em; font-weight: 550; }
+  .reset-card[data-active="true"] .detail-label { color: var(--mint); }
+  .reset-card[data-active="true"] strong { color: #dffbef; }
+  .history { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+  .history-top { min-height: 1.6em; padding-bottom: .3em; }
+  .history-top h3 { font-size: .62em; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
   .reset-list, .evidence { margin: 0; padding: 0; overflow: auto; }
-  .reset-list { list-style: none; }
+  .reset-list { list-style: none; position: relative; }
+  .reset-list::before {
+    content: ""; position: absolute; left: .4em; top: .9em; bottom: .9em; width: 1px; background: var(--line2);
+  }
   .reset-row {
-    width: 100%; padding: .4em .12em; border: 0; border-top: 1px solid #393e3a;
-    background: transparent; color: #e4e7e5; font: inherit; text-align: start;
-    display: flex; justify-content: space-between; gap: .4em; cursor: pointer;
+    position: relative;
+    width: 100%; min-height: 34px; padding: .35em .2em .35em 1.5em; border: 0;
+    background: transparent; color: var(--ink2); text-align: start;
+    display: flex; justify-content: space-between; align-items: center; gap: .4em;
   }
-  .reset-row .muted { font-size: .83em; align-self: center; white-space: nowrap; }
+  .reset-row::before {
+    content: ""; position: absolute; left: calc(.4em - 3.5px); top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+    border-radius: 50%; background: var(--s3); box-shadow: inset 0 0 0 1.5px var(--mute);
+  }
+  li:first-child .reset-row { color: var(--ink); }
+  li:first-child .reset-row::before { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+  .reset-row:active { background: rgba(255, 255, 255, .04); border-radius: .5em; }
+  .reset-row .muted { font-size: .74em; white-space: nowrap; }
+  .reset-row .muted::after { content: " ›"; }
   .text-button {
-    border: 0; background: transparent; color: #c9e0d0; font: inherit; font-size: .82em;
-    padding: .1em .18em; cursor: pointer;
+    border: 0; background: transparent; color: var(--mint); font-size: .76em; font-weight: 600;
+    padding: .25em 0 0;
   }
-  .evidence { font-size: .86em; line-height: 1.43; border-top: 1px solid #393e3a; padding-top: .4em; }
-  .evidence a { color: #daebde; overflow-wrap: anywhere; }
-  .source-label { color: #bac1bc; font-size: .77em; }
-  :focus-visible { outline: 1px solid white; outline-offset: 2px; }
+  .evidence {
+    font-size: .8em; line-height: 1.5; padding: .6em .75em; border-radius: .8em;
+    background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .evidence a { color: #bff5de; overflow-wrap: anywhere; }
+  .source-label { color: var(--mute); font-size: .7em; }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
   @media (max-aspect-ratio: 1/1) {
     .dashboard {
-      grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(264px, 47fr) minmax(285px, 53fr);
+      grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr));
       overflow: auto; font-size: clamp(12px, 3.9vw, 18px);
     }
-    .account header { gap: .4em; }
-    .account h2 { font-size: 1.16em; }
-    .account select { max-width: 36%; }
-    .public { border-inline-start: 0; border-block-start: 1px solid #353736; }
-    .ring { inline-size: min(26vh, 54vw); }
-    .reset-row { min-height: 38px; align-items: center; }
-    .remaining { font-size: min(11vw, 8vh); }
+    .ring, .ring-inner { inline-size: min(28vh, 56vw); }
+    .remaining { font-size: min(12vw, 7vh); }
+    .reset-row { min-height: 38px; }
   }
+  .dashboard { position:relative; }
+  .account { --accent:var(--mint); }
+  #claude { --accent:#ffa07c; }
+  .account header { min-height:38px; gap:.45em; }
+  .account h2 { display:flex; align-items:center; gap:.5em; font-size:1.45em; margin:0; }
+  h2 img { width:1.5em; height:1.5em; }
+  .account .plan { margin-left:auto; font-size:.87em; }
+  .account .detail-label { letter-spacing:.07em; font-size:.76em; }
+  .account .detail-date { font-size:.82em; }
+  .account .detail-value { font-size:1.25em; }
+  .ring-label { font-size:.94em; }
+  .ring-wrap { container-type:size; }
+  .ring,.ring-inner { inline-size:min(96cqh,95cqw,54vmin); }
+  .remaining { font-size:min(20cqh,19cqw,11vmin); }
+  .segments { min-width:0; overflow-x:auto; max-width:60%; scrollbar-width:none; }
+  .segments button { font-size:.9em; }
+  .segments button[aria-pressed="true"] { color:var(--accent); }
+  .feed-toggle { white-space:nowrap; background:transparent; border:1px solid var(--line2); border-radius:10px; padding:0 .8em; min-height:34px; font-weight:550; color:var(--ink2); }
+  .public { position:absolute; inset:2vmin; z-index:2; }
+  .local .ring { background:conic-gradient(#699fd8 var(--io),#b3a1ff var(--io) var(--write),#ffa07c var(--write) 100%); }
+  .local .detail-label::before { content:''; display:inline-block; width:.7em; height:.7em; margin-right:.45em; border-radius:50%; background:#699fd8; }
+  .local .details div:nth-child(2) .detail-label::before { background:#b3a1ff; }
+  .local .details div:nth-child(3) .detail-label::before { background:#ffa07c; }
+  @media(max-width:420px) { .dashboard { font-size:3.4vw; } }
 </style>
 </head>
 <body>
-<main class="dashboard" aria-label="Codex usage">
-  <section class="panel account" aria-labelledby="account-heading">
+<main class="dashboard" aria-label="Codex and Claude usage">
+  <section class="panel account" id="codex">
     <header>
-      <h2 id="account-heading">Codex allowance</h2>
-      <select id="window" aria-label="Allowance window" hidden></select>
-      <span class="muted" id="plan"></span>
+      <h2><img src="assets/launcher/codex-color.svg" alt="">Codex</h2>
+      <div class="segments" data-id="window" role="group" aria-label="Allowance window" hidden></div>
+      <span class="plan" data-id="plan" hidden></span>
+      <button class="feed-toggle" id="notices">Resets ›</button>
     </header>
     <div class="ring-wrap">
-      <div class="ring" role="img" id="ring" aria-label="Allowance unavailable">
-        <div class="ring-inner"><strong class="remaining" id="remaining">—</strong><span class="ring-label" id="window-label">Remaining</span></div>
-      </div>
+      <div class="ring" role="img" data-id="ring" aria-label="Allowance unavailable"></div>
+      <div class="ring-inner"><strong class="remaining" data-id="remaining">—</strong><span class="ring-label" data-id="window-label">Remaining</span></div>
     </div>
     <div class="details">
-      <div><span class="detail-label">Next reset</span><strong class="detail-value" id="reset">—</strong><span class="detail-date" id="reset-date"></span></div>
-      <div><span class="detail-label">Daily budget</span><strong class="detail-value" id="budget">—</strong><span class="detail-date" id="budget-note"></span></div>
-      <div><span class="detail-label">Recent usage</span><strong class="detail-value" id="recent">—</strong><span class="detail-date" id="recent-date"></span></div>
+      <div><span class="detail-label">Resets in</span><strong class="detail-value" data-id="reset">—</strong><span class="detail-date" data-id="reset-date"></span></div>
+      <div><span class="detail-label">Daily budget</span><strong class="detail-value" data-id="budget">—</strong><span class="detail-date" data-id="budget-note"></span></div>
+      <div><span class="detail-label">Recent use</span><strong class="detail-value" data-id="recent">—</strong><span class="detail-date" data-id="recent-date"></span></div>
     </div>
   </section>
-  <section class="panel public" aria-labelledby="public-heading">
-    <header><h2 id="public-heading">Global Codex resets</h2></header>
+  <section class="panel account" id="claude">
+    <header>
+      <h2><img src="assets/launcher/claude-color.svg" alt="">Claude</h2>
+      <div class="segments" data-id="window" role="group" aria-label="Allowance window" hidden></div>
+      <span class="plan" data-id="plan" hidden></span>
+    </header>
+    <div class="ring-wrap">
+      <div class="ring" role="img" data-id="ring" aria-label="Allowance unavailable"></div>
+      <div class="ring-inner"><strong class="remaining" data-id="remaining">—</strong><span class="ring-label" data-id="window-label">Remaining</span></div>
+    </div>
+    <div class="details">
+      <div><span class="detail-label">Resets in</span><strong class="detail-value" data-id="reset">—</strong><span class="detail-date" data-id="reset-date"></span></div>
+      <div><span class="detail-label">Daily budget</span><strong class="detail-value" data-id="budget">—</strong><span class="detail-date" data-id="budget-note"></span></div>
+      <div><span class="detail-label">Recent use</span><strong class="detail-value" data-id="recent">—</strong><span class="detail-date" data-id="recent-date"></span></div>
+    </div>
+  </section>
+  <section class="panel public" hidden aria-labelledby="public-heading">
+    <header><div><span class="eyebrow">Public feed</span><h2 id="public-heading">Global Codex resets</h2></div><button class="feed-toggle" id="close">Close</button></header>
     <div class="reset-overview">
       <div class="reset-card" id="upcoming-card">
-        <span class="detail-label">Upcoming reset</span>
+        <span class="detail-label">Upcoming</span>
         <strong id="upcoming">Checking notices</strong>
         <span class="muted" id="upcoming-note"></span>
-        <button class="text-button" id="upcoming-source" type="button" hidden>View announcement</button>
+        <button class="text-button" id="upcoming-source" type="button" hidden>View announcement ›</button>
       </div>
       <div class="reset-card" id="confirmed-card">
         <span class="detail-label">Last confirmed</span>
@@ -175,11 +242,11 @@
     </div>
     <div class="history">
       <div class="history-top"><h3 id="history-title">Confirmation history</h3>
-        <button class="text-button" id="history-back" type="button" hidden>Back to history</button>
+        <button class="text-button" id="history-back" type="button" hidden>‹ Back to history</button>
       </div>
       <ol class="reset-list" id="reset-list"></ol>
       <div class="evidence" id="evidence" hidden>
-        <p id="evidence-time"></p><p id="evidence-scope"></p>
+        <p id="evidence-time"></p><p id="evidence-scope" class="muted"></p>
         <a id="evidence-source" target="_blank" rel="noopener noreferrer">Original notice</a>
       </div>
     </div>
@@ -196,8 +263,8 @@
     const calendarDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short" });
     const localTime = new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" });
     const evidenceDate = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
-    const windows = byId("window");
-    let codex, limits = [], tracker, lastFetch;
+    let tracker, lastFetch;
+
 
     function duration(ms) {
       const minutes = Math.max(1, Math.ceil(ms / minute));
@@ -206,45 +273,126 @@
       return (hours ? hours + "h " : "") + (minutes % 60) + "m";
     }
 
-    function account() {
-      const limit = limits[Number(windows.value) || 0];
-      const now = Date.now();
-      const hasLimit = Boolean(limit) && (!limit.resetsAt || limit.resetsAt > now);
-      const left = hasLimit ? 100 - Math.max(0, Math.min(100, limit.percent)) : null;
-      const percentLeft = left === null ? "—" : Number(left.toFixed(1)) + "%";
-      put("remaining", percentLeft);
-      put("window-label", limit ? limit.label + " remaining" : "Allowance unavailable");
-      byId("ring").setAttribute("aria-label", left === null ? "Allowance unavailable" : percentLeft + " " + limit.label + " allowance remaining");
-      byId("ring").style.setProperty("--sweep", (left ?? 0) * 3.6 + "deg");
-      const toReset = (limit?.resetsAt ?? now) - now;
-      put("reset", limit?.resetsAt ? (toReset > 0 ? duration(toReset) : "Awaiting update") : "—");
-      put("reset-date", limit?.resetsAt ? resetDate.format(limit.resetsAt) : "");
-      const budget = left === null || toReset <= 0 ? null : left / Math.max(1, toReset / day);
-      put("budget", budget === null ? "—" : Number(budget.toFixed(1)) + "%");
-      put("budget-note", budget === null ? "" : (toReset < day ? "Until reset" : "Per 24 hours"));
+    function makePanel(name, historyKey) {
+      const panel = document.getElementById(name);
+      const byId = id => panel.querySelector('[data-id="' + id + '"]');
+      const put = (id,value) => { byId(id).textContent = value; };
+      const windows = byId("window");
+      const labels = [...panel.querySelectorAll(".detail-label")];
+      const original = labels.map(el => el.textContent);
+      let provider, limits = [], selected = 0, local = false;
 
-      const sameWindow = (entry) => entry.label === limit.label && entry.windowSec === limit.windowSec &&
-        Math.abs(entry.resetsAt - limit.resetsAt) < minute;
-      const earlier = hasLimit && tracker?.history?.find((sample) => sample.plan === codex.plan &&
-        sample.at >= now - day && sample.at <= codex.updatedAt - 10 * minute &&
-        sample.windows.some(sameWindow));
-      const earlierLimit = earlier?.windows?.find(sameWindow);
-      const delta = earlierLimit ? limit.percent - earlierLimit.percent : null;
-      put("recent", delta === null ? "—" : (delta > 0 ? "+" : "") + Number(delta.toFixed(1)) + " pts");
-      put("recent-date", earlier ? "Over " + duration(codex.updatedAt - earlier.at) : (hasLimit ? "Collecting history" : ""));
-    }
+      function localCounts() {
+        const sample = tracker?.claudeLocal;
+        const counts = sample?.totals?.[selected];
+        const ring = byId("ring");
+        panel.classList.toggle("local", Boolean(counts?.some(Boolean)));
+        if (!counts) {
+          for (const id of ["remaining","reset","budget","recent"]) put(id,"—");
+          for (const id of ["reset-date","budget-note","recent-date"]) put(id,"");
+          put("window-label","No local data");
+          ring.style.setProperty("--sweep","0deg");
+          ring.setAttribute("aria-label","Local usage unavailable");
+          return;
+        }
+        const [input,output,write,read] = counts;
+        const total = input + output + write + read;
+        const compact = n => n.toLocaleString("en-US",{notation:"compact",maximumFractionDigits:1});
+        ring.style.setProperty("--io",100*(input+output)/(total || 1)+"%");
+        ring.style.setProperty("--write",100*(input+output+write)/(total || 1)+"%");
+        ring.style.setProperty("--sweep","0deg");
+        ring.setAttribute("aria-label",total.toLocaleString()+" local tokens including cache");
+        put("remaining",compact(total));
+        put("window-label",Date.now()-sample.at > 30*minute ? "Saved · "+localTime.format(sample.at) : "Local tokens");
+        put("reset",compact(input+output));
+        put("reset-date",compact(input)+" in · "+compact(output)+" out");
+        put("budget",compact(write));
+        put("budget-note",total ? (100*write/total).toFixed(1)+"% of total" : "");
+        put("recent",compact(read));
+        put("recent-date",total ? (100*read/total).toFixed(1)+"% of total" : "");
+      }
+      function account() {
+        if (local) return localCounts();
+        const limit = limits[selected];
+        const now = Date.now();
+        const hasLimit = Boolean(limit) && (!limit.resetsAt || limit.resetsAt > now);
+        const left = hasLimit ? 100 - Math.max(0, Math.min(100, limit.percent)) : null;
+        const percentLeft = left === null ? "—" : Number(left.toFixed(1)) + "%";
+        const remaining = byId("remaining");
+        if (left === null) remaining.textContent = "—";
+        else {
+          const small = document.createElement("small");
+          small.textContent = "%";
+          remaining.replaceChildren(String(Number(left.toFixed(1))), small);
+        }
+        put("window-label", limit ? limit.label + " left" : "Allowance unavailable");
+        byId("ring").setAttribute("aria-label", left === null ? "Allowance unavailable" : percentLeft + " " + limit.label + " allowance remaining");
+        byId("ring").style.setProperty("--sweep", (left ?? 0) * 3.6 + "deg");
+        panel.style.setProperty("--arc",
+          left === null || left > 40 ? "var(--accent)" : left > 15 ? "var(--amber)" : "var(--red)");
+        byId("ring").style.setProperty("--arc", left === null || left > 40 ? "var(--accent)" : left > 15 ? "var(--amber)" : "var(--red)");
+        const toReset = (limit?.resetsAt ?? now) - now;
+        put("reset", limit?.resetsAt ? (toReset > 0 ? duration(toReset) : "Awaiting") : "—");
+        put("reset-date", limit?.resetsAt ? resetDate.format(limit.resetsAt) : "");
+        const budget = left === null || toReset <= 0 ? null : left / Math.max(1, toReset / day);
+        put("budget", budget === null ? "—" : Number(budget.toFixed(1)) + "%");
+        put("budget-note", budget === null ? "" : (toReset < day ? "Until reset" : "Per 24 hours"));
 
-    function showQuota(data) {
-      codex = data?.providers?.find(({ id }) => id === "codex");
-      const selected = limits[Number(windows.value) || 0]?.label;
-      limits = (codex?.error ? [] : codex?.limits ?? []).filter(({ percent }) => Number.isFinite(percent))
-        .sort((a, b) => (b.windowSec ?? 0) - (a.windowSec ?? 0));
-      windows.replaceChildren(...limits.map(({ label }, i) => new Option(label, i)));
-      windows.value = Math.max(0, limits.findIndex(({ label }) => label === selected));
-      windows.hidden = limits.length < 2;
-      put("plan", windows.hidden ? codex?.plan ?? "" : "");
-      account();
+        const sameWindow = (entry) => entry.label === limit.label && entry.windowSec === limit.windowSec &&
+          Math.abs(entry.resetsAt - limit.resetsAt) < minute;
+        const earlier = hasLimit && tracker?.[historyKey]?.find((sample) => sample.plan === provider.plan &&
+          sample.at >= now - day && sample.at <= provider.updatedAt - 10 * minute &&
+          sample.windows.some(sameWindow));
+        const earlierLimit = earlier?.windows?.find(sameWindow);
+        const delta = earlierLimit ? limit.percent - earlierLimit.percent : null;
+        put("recent", delta === null ? "—" : (delta > 0 ? "+" : "") + Number(delta.toFixed(1)) + " pts");
+        put("recent-date", earlier ? "Over " + duration(provider.updatedAt - earlier.at) : (hasLimit ? "Collecting history" : ""));
+      }
+
+      function choose(index) {
+        selected = index;
+        for (const [i, button] of Array.from(windows.children).entries()) button.setAttribute("aria-pressed", String(i === index));
+        account();
+      }
+
+      function showQuota(data) {
+        provider = data?.providers?.find(({ id }) => id === name);
+        const previous = limits[selected]?.label;
+        limits = (provider?.error ? [] : provider?.limits ?? []).filter(({ percent }) => Number.isFinite(percent))
+          .sort((a, b) => (b.windowSec ?? 0) - (a.windowSec ?? 0));
+        local = name === "claude" && !limits.some(limit => !limit.resetsAt || limit.resetsAt > Date.now());
+        panel.classList.toggle("local",local);
+        if (local) limits = [{label:"24h"}, {label:"7d"}];
+        labels.forEach((el,i) => el.textContent = local ? ["In + out","Cache write","Cache read"][i] : original[i]);
+        if (windows.children.length !== limits.length || limits.some((limit,i) => windows.children[i].textContent !== limit.label)) {
+          windows.replaceChildren(...limits.map(({ label }, i) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.addEventListener("click", () => choose(i));
+            return button;
+          }));
+        }
+        windows.hidden = limits.length < 2;
+        byId("plan").hidden = !windows.hidden || !provider?.plan;
+        put("plan", provider?.plan ?? "");
+        const index = limits.findIndex(({ label }) => label === previous);
+        choose(index < 0 ? (local ? 1 : 0) : index);
+      }
+
+      return {showQuota, account};
     }
+    const panels = [makePanel("codex","history"),makePanel("claude","claudeHistory")];
+    function showQuota(data) { panels.forEach(panel => panel.showQuota(data)); }
+    function account() { panels.forEach(panel => panel.account()); }
+    showQuota({});
+    function notices(open) {
+      document.querySelector(".public").hidden = !open;
+      document.querySelectorAll(".account").forEach(panel => panel.hidden = open);
+      byId(open ? "close" : "notices").focus();
+    }
+    byId("notices").onclick = () => notices(true);
+    byId("close").onclick = () => notices(false);
 
     function showEvidence(record) {
       const opened = Boolean(record);
@@ -296,7 +444,7 @@
       byId("upcoming-card").dataset.active = String(Boolean(pending));
       byId("upcoming-source").hidden = !pending;
       put("upcoming", !feed ? "Feed unavailable" : pending ? (pending.rollingOut ? "Rolling out" :
-        date && date <= now ? "Awaiting confirmation" : "Announced") : stale ? "No cached announcement" : "No active announcement");
+        date && date <= now ? "Awaiting confirmation" : "Announced") : stale ? "No cached notice" : "None announced");
       let timing = stale ? "Schedule feed delayed" : "No fixed schedule";
       if (pending && !stale) timing = hasWindow ? (date ? (date > now ? "In " + duration(date - now) + " · " :
         "Announced for ") + calendarDate.format(date) + ", " + localTime.format(date) :
@@ -309,7 +457,6 @@
         ", " + localTime.format(feed.dataAsOf) + (stale ? " · Cached" : "") : "NextReset public dataset");
     }
 
-    windows.addEventListener("change", account);
     byId("upcoming-source").addEventListener("click", () => showEvidence(tracker?.globalResets?.upcoming));
     byId("history-back").addEventListener("click", () => showEvidence());
     window.phonebox?.on("quotas", showQuota);

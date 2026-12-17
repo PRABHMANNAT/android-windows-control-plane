@@ -6,163 +6,257 @@
 <meta name="color-scheme" content="dark">
 <title>India and Sydney clocks</title>
 <style>
+  @font-face {
+    font-family: Geist;
+    src: url("assets/geist-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
   :root {
     color-scheme: dark;
-    font-family: -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", sans-serif;
+    font-family: Geist, Roboto, "Segoe UI", sans-serif;
+    --bg: #060709;
+    --ink: #f6f7f9;
+    --ink2: #d3d8df;
+    --mute: #98a1ad;
+    --line: rgba(255, 255, 255, .14);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body {
-    overflow: hidden;
-    background: #080808;
-    color: #f5f5f5;
-  }
+  body { overflow: hidden; background: var(--bg); color: var(--ink); }
 
   .clocks {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr);
     height: 100%;
-    overflow: hidden;
   }
-  .clock {
-    position: relative;
-    min-width: 0;
-    overflow: hidden;
-  }
+  .clock { position: relative; min-width: 0; overflow: hidden; isolation: isolate; }
+  .clock.india { --tone: #f5c878; }
+  .clock.sydney { --tone: #8cc8ff; }
+
+  /* Full-bleed landmark, darkened at the top for the numerals and at the edge for the seam. */
   .clock-photo {
-    position: absolute;
-    inset: auto 0 0;
-    display: block;
-    width: 100%;
-    height: 62%;
-    object-fit: cover;
-    object-position: 50% 37%;
-    opacity: .72;
-    filter: saturate(.48);
+    position: absolute; inset: 0; z-index: -2;
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 62%;
+    opacity: .9; filter: saturate(.78) contrast(1.04);
   }
-  .clock[data-custom-temple] .clock-photo {
-    object-position: 50% 37%;
-    filter: saturate(.64);
+  .clock[data-custom-temple] .clock-photo { object-position: 50% 45%; filter: saturate(.9); }
+  .clock::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(6, 7, 9, .97) 0%, rgba(6, 7, 9, .86) 30%, rgba(6, 7, 9, .35) 58%,
+        rgba(6, 7, 9, .3) 74%, rgba(6, 7, 9, .92) 100%);
   }
   .clock::after {
-    content: "";
-    position: absolute;
-    inset: 38% 0 0;
-    background: linear-gradient(to bottom, #080808, rgba(8, 8, 8, .86) 19%,
-        rgba(8, 8, 8, .16) 58%, rgba(8, 8, 8, .18) 79%, #080808 100%);
-    pointer-events: none;
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--tone) 16%, transparent), transparent 62%);
   }
-  .clock[data-custom-temple]::after {
-    background: linear-gradient(to bottom, #080808, rgba(8, 8, 8, .58) 18%,
-        rgba(8, 8, 8, .16) 46%, rgba(8, 8, 8, .18) 79%, #080808 100%);
-  }
+
   .clock-face {
-    position: relative;
-    z-index: 1;
+    height: 100%;
     display: grid;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
     justify-items: center;
-    row-gap: clamp(7px, 1.9vh, 24px);
-    padding: clamp(22px, 8.7vh, 116px) 4% 0;
+    padding: clamp(14px, 6.5vh, 40px) 7% clamp(12px, 5vh, 26px);
     text-align: center;
   }
   .place {
     margin: 0;
-    color: #edeef0;
-    font-size: clamp(13px, 2.45vw, 32px);
-    font-weight: 500;
-    letter-spacing: .015em;
+    display: flex; align-items: center; gap: .55em;
+    color: var(--ink2);
+    font-size: clamp(10px, 1.62vw, 15px);
+    font-weight: 560; letter-spacing: .2em; text-transform: uppercase;
+  }
+  .place::before {
+    content: ""; width: .5em; height: .5em; border-radius: 50%;
+    background: var(--tone); box-shadow: 0 0 .7em var(--tone);
+  }
+  .zone { color: var(--mute); font-weight: 500; letter-spacing: .14em; }
+  .reading {
+    display: flex; align-items: flex-start; justify-content: center;
+    margin-top: clamp(2px, 1.4vh, 10px);
   }
   .hour {
-    font-size: min(15.6vw, 31vh);
-    font-weight: 400;
+    font-size: min(14.4vw, 31vh);
+    font-weight: 250;
     font-variant-numeric: tabular-nums;
-    line-height: .99;
-    letter-spacing: -.02em;
+    line-height: .92;
+    letter-spacing: -.055em;
     white-space: nowrap;
-    padding-inline-end: .02em;
-  }
-  .context {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: .25em .75em;
-    color: #e1e3e6;
-    text-shadow: 0 1px 4px #000;
-    font-size: clamp(11px, 1.9vw, 25px);
-    line-height: 1.35;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, .55);
   }
   .period {
-    color: #f5f5f5;
-    font-size: .86em;
-    font-weight: 650;
-    letter-spacing: .12em;
+    margin: .55em 0 0 .45em;
+    padding: .28em .5em .24em;
+    border: 1px solid var(--line); border-radius: .5em;
+    color: var(--tone);
+    font-size: clamp(9px, 1.45vw, 14px); font-weight: 650; letter-spacing: .14em;
+    background: rgba(6, 7, 9, .45);
   }
   .date {
-    padding-inline-start: .75em;
-    border-inline-start: 1px solid #767676;
+    margin-top: clamp(4px, 1.6vh, 12px);
+    color: var(--ink2);
+    font-size: clamp(11px, 1.95vw, 19px); font-weight: 450; letter-spacing: .01em;
+    text-shadow: 0 1px 6px #000;
   }
+
+  /* A 24-hour track: the dot sits at the current local time. */
+  .day {
+    grid-row: 5; width: min(82%, 300px);
+    display: grid; gap: .5em;
+    font-size: clamp(9px, 1.4vw, 13px);
+  }
+  .day-head { display: flex; justify-content: space-between; color: var(--ink2); text-shadow: 0 1px 4px #000; }
+  .phase { font-weight: 600; letter-spacing: .04em; }
+  .phase { display: inline-flex; align-items: center; gap: .5em; }
+  .phase::before {
+    content: ""; width: .62em; height: .62em; border-radius: 50%;
+    background: #f8d78f; box-shadow: 0 0 .6em #f8b65f;
+  }
+  .phase[data-night]::before { background: transparent; box-shadow: inset .22em -.1em 0 0 #c9d6ff; }
+  .offset { color: var(--mute); font-variant-numeric: tabular-nums; }
+  .portrait-only { display: none; }
+  .track {
+    position: relative; height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, #1b2440 0%, #233057 18%, #e9a35b 27%, #f8e2b0 38%,
+      #fff6dd 50%, #f8e2b0 62%, #ee9a58 74%, #2a3462 84%, #1b2440 100%);
+    opacity: .85;
+  }
+  .marker {
+    position: absolute; top: 50%; left: var(--at, 50%);
+    width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: var(--ink); border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--tone), 0 0 10px var(--tone);
+  }
+
+  .seam {
+    position: absolute; z-index: 2; left: 50%; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(180deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
+    pointer-events: none;
+  }
+  .gap-chip {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    padding: .4em .7em; white-space: nowrap;
+    border: 1px solid var(--line); border-radius: 99px;
+    background: rgba(8, 9, 12, .88);
+    color: var(--ink2); font-size: clamp(9px, 1.35vw, 12px); font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: .03em;
+  }
+
   @media (orientation: portrait) {
-    .clocks {
-      grid-template-columns: 1fr;
-      grid-template-rows: repeat(2, minmax(0, 1fr));
+    .clocks { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .clock-face { padding: 3.2vh 8% 2.6vh; }
+    .place { font-size: min(3.4vw, 1.9vh); }
+    .hour { font-size: min(30vw, 15vh); }
+    .period { font-size: min(3.2vw, 1.75vh); }
+    .date { font-size: min(4.4vw, 2.35vh); margin-top: 1vh; }
+    .day { font-size: min(3.3vw, 1.8vh); width: 84%; }
+    .clock-photo { object-position: 50% 70%; }
+    .seam {
+      left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
     }
-    .clock-face { padding-top: 3vh; row-gap: 1vh; }
-    .place { font-size: min(5.4vw, 3.2vh); }
-    .hour { font-size: min(31vw, 15.2vh); }
-    .context { font-size: min(4.4vw, 2.4vh); }
-    .clock-photo { height: 64%; }
-    .clock::after { inset-block-start: 36%; }
+    .gap-chip { display: none; }
+    .offset .portrait-only { display: inline; }
   }
 </style>
 </head>
 <body>
   <main class="clocks" aria-label="World clocks">
-    <section class="clock" aria-labelledby="india" data-zone="Asia/Kolkata">
+    <section class="clock india" aria-labelledby="india" data-zone="Asia/Kolkata">
       <img class="clock-photo" src="assets/golden-temple.webp" alt="">
       <div class="clock-face">
-        <h2 class="place" id="india">India</h2>
-        <time class="hour"></time>
-        <div class="context"><span class="period"></span><span class="date"></span></div>
+        <h2 class="place" id="india">India <span class="zone">IST</span></h2>
+        <div class="reading"><time class="hour"></time><span class="period"></span></div>
+        <div class="date"></div>
+        <div class="day" aria-hidden="true">
+          <div class="day-head"><span class="phase"></span><span class="offset"></span></div>
+          <div class="track"><span class="marker"></span></div>
+        </div>
       </div>
     </section>
-    <section class="clock" aria-labelledby="sydney" data-zone="Australia/Sydney">
+    <section class="clock sydney" aria-labelledby="sydney" data-zone="Australia/Sydney">
       <img class="clock-photo" src="assets/sydney-opera-house.webp" alt="">
       <div class="clock-face">
-        <h2 class="place" id="sydney">Sydney, Australia</h2>
-        <time class="hour"></time>
-        <div class="context"><span class="period"></span><span class="date"></span></div>
+        <h2 class="place" id="sydney">Sydney <span class="zone"></span></h2>
+        <div class="reading"><time class="hour"></time><span class="period"></span></div>
+        <div class="date"></div>
+        <div class="day" aria-hidden="true">
+          <div class="day-head"><span class="phase"></span><span class="offset"></span></div>
+          <div class="track"><span class="marker"></span></div>
+        </div>
       </div>
     </section>
+    <div class="seam" aria-hidden="true"><span class="gap-chip" id="gap"></span></div>
   </main>
   <script>
     (() => {
       const minuteMs = 60_000;
+      const phases = [[5, "Night", 1], [8, "Dawn", 0], [12, "Morning", 0], [17, "Afternoon", 0],
+        [20, "Evening", 1], [24, "Night", 1]];
       const clocks = Array.from(document.querySelectorAll("[data-zone]"), (card) => {
         const timeZone = card.dataset.zone;
         return {
-          time: new Intl.DateTimeFormat("en-US", {
-            timeZone, hour: "numeric", minute: "2-digit", hour12: true,
-          }),
-          date: new Intl.DateTimeFormat("en-GB", {
-            timeZone, weekday: "short", day: "numeric", month: "short",
-          }),
+          timeZone,
+          time: new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12: true }),
+          clock24: new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+          date: new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "long", day: "numeric", month: "long" }),
+          zone: new Intl.DateTimeFormat("en-AU", { timeZone, timeZoneName: "short" }),
           hour: card.querySelector(".hour"),
           period: card.querySelector(".period"),
           day: card.querySelector(".date"),
+          zoneLabel: card.querySelector(".zone"),
+          phase: card.querySelector(".phase"),
+          offset: card.querySelector(".offset"),
+          track: card.querySelector(".track"),
         };
       });
 
+      // Minutes east of UTC for a zone at this instant (follows Sydney daylight saving).
+      function offsetOf(timeZone, now) {
+        const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+          timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+        }).formatToParts(now).map(({ type, value }) => [type, value]));
+        const local = Date.UTC(+parts.year, parts.month - 1, +parts.day, +parts.hour % 24, +parts.minute);
+        return Math.round((local - Math.floor(now / minuteMs) * minuteMs) / minuteMs);
+      }
+      function span(minutes) {
+        const sign = minutes < 0 ? "−" : "+";
+        const m = Math.abs(minutes);
+        return sign + Math.floor(m / 60) + (m % 60 ? ":" + String(m % 60).padStart(2, "0") : "") + " h";
+      }
+
       function render() {
         const now = new Date();
-        for (const clock of clocks) {
+        const offsets = clocks.map(({ timeZone }) => offsetOf(timeZone, now));
+        for (const [i, clock] of clocks.entries()) {
           const parts = Object.fromEntries(clock.time.formatToParts(now).map(({ type, value }) => [type, value]));
           clock.hour.textContent = parts.hour + ":" + parts.minute;
           clock.hour.dateTime = now.toISOString();
           clock.period.textContent = parts.dayPeriod;
           clock.day.textContent = clock.date.format(now);
+          if (!clock.zoneLabel.textContent || i === 1) {
+            const name = clock.zone.formatToParts(now).find(({ type }) => type === "timeZoneName")?.value;
+            if (name && !/^GMT/.test(name)) clock.zoneLabel.textContent = name;
+          }
+          const [h, m] = clock.clock24.format(now).split(":").map(Number);
+          const [, label, night] = phases.find(([until]) => h < until);
+          clock.phase.textContent = label;
+          clock.phase.toggleAttribute("data-night", Boolean(night));
+          clock.track.style.setProperty("--at", ((h * 60 + m) / 1440 * 100).toFixed(2) + "%");
+          // Calendar day relative to India, from each zone's local midnight.
+          const localDay = Math.floor((now.getTime() + offsets[i] * minuteMs) / 86_400_000);
+          const homeDay = Math.floor((now.getTime() + offsets[0] * minuteMs) / 86_400_000);
+          const relative = i === 0 ? "Home" : localDay > homeDay ? "Tomorrow" : localDay < homeDay ? "Yesterday" : "Same day";
+          const extra = document.createElement("span");
+          extra.className = "portrait-only";
+          extra.textContent = i === 0 ? "" : " · " + span(offsets[1] - offsets[0]);
+          clock.offset.replaceChildren(relative, extra);
         }
+        document.getElementById("gap").textContent = "Sydney " + span(offsets[1] - offsets[0]);
       }
 
       let timer;

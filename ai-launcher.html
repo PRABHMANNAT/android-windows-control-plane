@@ -8,143 +8,214 @@
   @font-face {
     font-family: Geist;
     src: url("assets/geist-latin.woff2") format("woff2");
-    font-weight: 400 700;
+    font-weight: 100 900;
     font-display: swap;
   }
-  :root { color-scheme: dark; color: #f0f2f4; font-family: Geist, Roboto, sans-serif; }
+  :root {
+    color-scheme: dark; color: #f4f6f9; font-family: Geist, Roboto, sans-serif;
+    --s1: #0f1216; --s2: #151920; --s3: #1c2129;
+    --line: rgba(255, 255, 255, .075); --line2: rgba(255, 255, 255, .13);
+    --ink: #f4f6f9; --ink2: #c8ced7; --mute: #8b94a1; --accent: #7ff0c4;
+  }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; height: 100%; background: #0c0e10; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; -webkit-tap-highlight-color: transparent; user-select: none;
+    background: radial-gradient(70% 60% at 100% 0%, #11161c, transparent 70%), #060709;
+  }
   .launcher {
     height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr);
-    padding: 3px clamp(6px, 1.7vw, 17px) 4px;
+    padding: 4px clamp(6px, 1.7vw, 16px) 4px;
   }
   header {
-    min-height: 40px; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 0 5px 3px;
+    min-height: 44px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 0 4px 4px;
   }
-  h1 { margin: 0; font-size: clamp(15px, 2.7vw, 19px); letter-spacing: -.035em; font-weight: 610; }
+  .eyebrow {
+    margin: 0; color: var(--mute); font-size: 10px; font-weight: 650; letter-spacing: .2em; text-transform: uppercase;
+  }
+  h1 { margin: 1px 0 0; font-size: clamp(16px, 2.9vw, 21px); letter-spacing: -.03em; font-weight: 620; }
   .tools { display: flex; align-items: center; gap: 6px; }
-  button { font: inherit; color: inherit; touch-action: manipulation; }
+  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
   .utility {
-    min-height: 36px; padding: 0 15px; border-radius: 22px;
-    border: 1px solid #34393e; background: #1c2025; color: #eef2f5;
-    font-size: 12px; font-weight: 560; white-space: nowrap;
+    min-height: 36px; padding: 0 15px; border-radius: 12px;
+    border: 1px solid var(--line2); background: linear-gradient(180deg, var(--s3), var(--s2)); color: var(--ink);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+    font-size: 12px; font-weight: 580; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
   }
-  #save { background: #e8ecf0; border-color: #e8ecf0; color: #151a20; }
+  .utility svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #save {
+    background: linear-gradient(180deg, #a3f6d6, var(--accent)); border-color: transparent; color: #06160f;
+    box-shadow: 0 2px 10px rgba(127, 240, 196, .2), inset 0 1px 0 rgba(255, 255, 255, .5);
+  }
   #save:disabled { opacity: .6; }
-  #status { font-size: 11px; color: #aab4bf; text-align: end; }
-  button:focus-visible { outline: 2px solid #b9d6ff; outline-offset: 2px; }
+  #status { font-size: 11px; color: var(--ink2); text-align: end; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .groups {
-    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
-    min-height: 0; overflow: auto; padding-block: 10px 6px;
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 5fr); gap: clamp(8px, 1.6vw, 14px);
+    min-height: 0; overflow: auto; padding-block: 4px 2px;
   }
   .group {
-    min-width: 0; display: grid; grid-template-rows: auto 1fr; padding-inline: 6px;
+    min-width: 0; display: grid; grid-template-rows: auto 1fr; padding: 8px 6px 4px;
+    border-radius: 18px;
   }
-  .group + .group { border-inline-start: 1px solid #202429; padding-inline-start: 12px; }
+  #daily {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .012));
+    box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
   .groups.flat {
     display: flex; flex-wrap: wrap; justify-content: center; align-content: safe center;
-    gap: 4px 2px; padding-block: 3px;
+    gap: 4px 2px; padding-block: 2px;
   }
-  .groups.flat .app { flex: 0 0 calc((100% - 12px) / 7); min-height: clamp(96px, 38vh, 150px); }
-  .groups.flat .face { width: min(91%, clamp(44px, 22.2vmin, 80px)); }
+  .groups.flat .app { flex: 0 0 calc((100% - 12px) / 7); min-height: clamp(94px, 38vh, 150px); }
+  .groups.flat .face { width: min(86%, clamp(44px, 21vmin, 78px)); }
   .groups.single-group { grid-template-columns: 1fr; }
-  .groups.single-group .group { border-inline-start: 0; padding-inline: 6px; }
   .group h2 {
-    margin: 0 0 2px 7px; color: #aab2be; font-size: 12px;
-    font-weight: 570; letter-spacing: -.01em; line-height: 1.3;
+    margin: 0 0 2px 8px; display: flex; align-items: center; gap: 7px;
+    color: var(--mute); font-size: 10px; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; line-height: 1.4;
   }
+  #daily h2 { color: var(--accent); }
+  #daily h2::before { content: "★"; font-size: 11px; letter-spacing: 0; }
   .tiles {
     display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    grid-auto-rows: minmax(80px, 1fr); align-content: safe center; gap: 2px;
+    grid-auto-rows: minmax(78px, 1fr); align-content: safe center; gap: 2px;
   }
   .app {
+    --tile-accent: #9fb4cc;
     min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 4px; padding: 3px 0; border: 1px solid transparent; border-radius: 10px;
+    gap: 6px; padding: 3px 0; border: 1px solid transparent; border-radius: 14px;
     background: transparent;
   }
   .face {
-    position: relative; display: grid; place-items: center; width: min(91%, clamp(42px, 18.2vmin, 61px));
-    flex: none; aspect-ratio: 1; border-radius: 24%;
-    border: 1px solid #323940; background: linear-gradient(155deg, #282e35, #1a1e23 72%);
-    box-shadow: inset 0 1px #ffffff13;
+    position: relative; display: grid; place-items: center; width: min(86%, clamp(42px, 17.6vmin, 60px));
+    flex: none; aspect-ratio: 1; border-radius: 28%;
+    border: 1px solid rgba(255, 255, 255, .09);
+    background: radial-gradient(110% 90% at 30% 8%, #2e353e, #1a1e24 62%, #14171c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 16px -6px rgba(0, 0, 0, .7);
   }
   .face.tinted {
-    border-color: color-mix(in srgb, var(--tile-accent) 24%, #292f37);
-    background: linear-gradient(152deg, color-mix(in srgb, var(--tile-accent) 19%, #20252d), #15191e 92%);
-    box-shadow: inset 0 1px 0 #ffffff17, 0 3px 7px #0003;
+    border-color: color-mix(in srgb, var(--tile-accent) 30%, rgba(255, 255, 255, .06));
+    background: radial-gradient(110% 90% at 30% 8%, color-mix(in srgb, var(--tile-accent) 30%, #232a33),
+      color-mix(in srgb, var(--tile-accent) 9%, #15191e) 70%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 18px -8px color-mix(in srgb, var(--tile-accent) 45%, #000);
   }
-  .app:active .face { border-color: #b7cce3; }
+  .app:active .face { transform: scale(.94); border-color: var(--line2); }
   .app img {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 69%; height: 69%; object-fit: contain;
+    width: 62%; height: 62%; object-fit: contain;
   }
   .name {
-    max-width: 100%; font-size: clamp(11px, 1.75vw, 14px);
+    max-width: 100%; font-size: clamp(11px, 1.62vw, 13px); color: var(--ink);
     font-weight: 560; letter-spacing: -.025em; line-height: 1.15; text-align: center;
+    overflow: hidden; padding-inline: 1px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   }
   body[data-launcher="project-launcher"] .groups { grid-template-columns: minmax(0, 2.7fr) minmax(0, 4fr); }
   body[data-launcher="project-launcher"] .groups.single-group { grid-template-columns: 1fr; }
-  body[data-launcher="project-launcher"] #daily .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-launcher="project-launcher"] #daily .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   body[data-launcher="project-launcher"] #more .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  body[data-launcher="project-launcher"] .tiles { grid-auto-rows: minmax(98px, 1fr); }
-  body[data-launcher="project-launcher"] .face { width: min(91%, clamp(43px, 17vmin, 59px)); }
-  body[data-launcher="project-launcher"] .face img { width: 74%; height: 74%; }
+  body[data-launcher="project-launcher"] .tiles { grid-auto-rows: minmax(96px, 1fr); }
+  body[data-launcher="project-launcher"] .face { width: min(80%, clamp(42px, 16vmin, 56px)); }
+  body[data-launcher="project-launcher"] .face img { width: 70%; height: 70%; }
+  body[data-launcher="project-launcher"] #daily .app {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .03), transparent);
+    border-color: var(--line);
+  }
   .project-host {
-    display: block; max-width: 100%; color: #9da8b4; font-size: 10px;
+    display: block; max-width: 100%; color: var(--mute); font-size: 10px; padding-inline: 4px;
     line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
-  .app:disabled .face, .app[aria-pressed="false"] .face { opacity: .42; }
-  .app:disabled .name { color: #a4acb6; }
-  .app[aria-pressed="true"] .face { border-color: #8caecc; }
+  .app:disabled .face, .app[aria-pressed="false"] .face { opacity: .35; filter: grayscale(.8); }
+  .app:disabled .name { color: var(--mute); }
+  .app[aria-pressed] { border-style: dashed; border-color: var(--line2); }
+  .app[aria-pressed="true"] { border-style: solid; border-color: rgba(127, 240, 196, .35); background: rgba(127, 240, 196, .05); }
   .app[aria-pressed] .face::after {
-    content: "+"; position: absolute; inset: -4px -4px auto auto; width: 18px; height: 18px;
-    display: grid; place-items: center; background: #eaf0f5; color: #123047;
-    border: 1px solid #c4d7e8; border-radius: 50%; font-size: 13px; line-height: 1;
+    content: "+"; position: absolute; inset: -5px -5px auto auto; width: 19px; height: 19px;
+    display: grid; place-items: center; background: #2a3039; color: var(--ink);
+    border: 1px solid var(--line2); border-radius: 50%; font-size: 13px; line-height: 1; filter: none;
   }
-  .app[aria-pressed="true"] .face::after { content: "✓"; }
-  .empty { grid-column: 1 / -1; align-self: center; text-align: center; color: #aeb6bf; font-size: 14px; }
+  .app[aria-pressed="true"] .face::after { content: "✓"; background: var(--accent); color: #06160f; border-color: transparent; }
+  .empty { grid-column: 1 / -1; align-self: center; text-align: center; color: var(--mute); font-size: 14px; }
   @media (orientation: portrait) {
-    .launcher { padding: 5px 8px; }
-    header { min-height: 46px; flex-wrap: wrap; }
-    h1 { font-size: 21px; }
-    .utility { min-height: 40px; padding-inline: 12px; }
-    #status { max-width: 78px; }
+    .launcher { padding: 6px 8px; }
+    header { min-height: 50px; flex-wrap: wrap; }
+    h1 { font-size: 22px; }
+    .utility { min-height: 40px; padding-inline: 13px; }
+    #status { max-width: 84px; }
     .groups, body[data-launcher="project-launcher"] .groups {
-      grid-template-columns: minmax(0, 1fr); grid-template-rows: 2fr 3fr; row-gap: 12px;
+      grid-template-columns: minmax(0, 1fr); grid-template-rows: 2fr 3fr; row-gap: 10px;
     }
     .groups.single-group { grid-template-rows: 1fr; }
-    .group, .group + .group { padding-inline: 0; border: 0; }
-    .group h2 { font-size: 14px; color: #c6cdd7; }
+    .group h2 { font-size: 11px; margin-bottom: 4px; }
     .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #more .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .face { width: min(78%, 9.5vh); }
-    .groups.flat { row-gap: 2px; align-content: safe center; }
-    .groups.flat .app { flex-basis: calc((100% - 4px) / 3); min-height: clamp(88px, 17.2vh, 142px); }
-    .groups.flat .face { width: min(70%, 11vh); }
+    .face { width: min(74%, 9.4vh); }
+    .groups.flat { row-gap: 4px; align-content: safe center; }
+    .groups.flat .app { flex-basis: calc((100% - 4px) / 3); min-height: clamp(88px, 17vh, 142px); }
+    .groups.flat .face { width: min(66%, 10.6vh); }
     .groups.flat .name { font-size: 13px; }
     body[data-launcher="project-launcher"] .groups { grid-template-rows: 1fr 2fr; }
     body[data-launcher="project-launcher"] .groups.single-group { grid-template-rows: 1fr; }
     body[data-launcher="project-launcher"] #more .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    body[data-launcher="project-launcher"] .tiles { grid-auto-rows: minmax(70px, 1fr); gap: 6px; }
+    body[data-launcher="project-launcher"] .tiles { grid-auto-rows: minmax(64px, 1fr); gap: 6px; }
     body[data-launcher="project-launcher"] .app {
-      display: grid; grid-template-columns: 30% minmax(0, 1fr); grid-template-rows: 1fr 1fr;
-      text-align: left; padding: 5px; background: #171a1e; gap: 3px 6px;
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: 1fr 1fr;
+      text-align: left; padding: 6px 8px; gap: 2px 10px;
+      background: linear-gradient(180deg, var(--s2), var(--s1)); border-color: var(--line);
     }
-    body[data-launcher="project-launcher"] .face { grid-row: 1 / 3; width: 100%; }
-    body[data-launcher="project-launcher"] .name { text-align: left; align-self: end; font-size: 12px; }
-    .project-host { align-self: start; }
+    body[data-launcher="project-launcher"] .face { grid-row: 1 / 3; width: 44px; align-self: center; }
+    body[data-launcher="project-launcher"] .name { text-align: left; align-self: end; font-size: 13px; padding: 0; }
+    .project-host { align-self: start; padding: 0; }
+  }
+  body.hub {--accent:#e5effa;--mute:#d1dfed}
+  body.hub .launcher {padding:3.6vmin 4.2vmin;gap:3vmin}
+  body.hub header {display:grid;grid-template-columns:1fr auto 1fr;padding:0 4px;min-height:40px}
+  body.hub .tools {justify-self:end}
+  body.hub .eyebrow,body.hub #daily h2:before {display:none}
+  body.hub .utility {background:#15283d66;color:white;border-radius:24px;border:1px solid #ffffff38}
+  body.hub .groups.flat {gap:2px;padding:1vmin}
+  body.hub .groups.flat .app {flex-basis:calc((100% - 12px)/7);min-height:34vh}
+  body.hub .face, body.hub .face.tinted {
+    background:linear-gradient(150deg,#ffffff33,#ffffff0a);border:1px solid #ffffff30;
+    box-shadow:inset 0 1px #ffffff20,0 4px 8px #0b1c3022;
+  }
+  body.hub .groups.flat .face {width:min(72%,18vmin)}
+  body.hub .groups .group {padding:2vmin}
+  body.hub .group h2 {font-size:13px;letter-spacing:-.01em;text-transform:none;color:white}
+  body.hub .app {border-radius:15px;gap:5px}
+  body.hub .app:active {background:#ffffff14}
+  body.hub #daily .app {background:transparent;border:1px solid transparent}
+  body.hub .app[aria-pressed=true],body.hub #daily .app[aria-pressed=true] {border-color:#ffffff55;background:#ffffff13}
+  body.hub #more .app:not([aria-pressed]) {background:none;box-shadow:none;border-color:transparent}
+  body.hub .project-host {display:none}
+  body.hub .name {font-weight:490;letter-spacing:-.01em}
+  body.hub .hub-tabs button {flex:1;white-space:nowrap}
+  body.hub #more .name {font-size:clamp(11px,1.6vw,14px)}
+  body.hub .tiles {grid-auto-rows:minmax(74px,1fr)}
+  @media(orientation:portrait){
+    body.hub .groups.flat .app {flex-basis:calc((100% - 4px)/3);min-height:16vh}
+    body.hub .groups.flat .face {width:min(68%,9vh)}
+    body.hub .groups .app .name {align-self:center;grid-row:1 / 3}
+    body.hub .groups.flat .app .name {font-size:12px}
+    body.hub #more .name {font-size:12px}
+  }
+  @media(max-width:570px){
+    body.hub header {grid-template-columns:1fr auto}
+    body.hub header>div:first-child,body.hub #status {display:none}
+    body.hub .utility {padding:0 8px}
   }
 </style>
+<link rel="stylesheet" href="glass.css">
 </head>
 <body>
 <section class="launcher" aria-label="Windows app and website launcher">
   <header>
-    <h1 id="launcher-title">AI &amp; Apps</h1>
+    <div><p class="eyebrow" id="launcher-eyebrow">Launcher</p><h1 id="launcher-title">AI &amp; Apps</h1></div>
     <div class="tools">
       <span id="status" role="status"></span>
-      <button id="edit" class="utility" type="button" hidden>Edit</button>
+      <button id="edit" class="utility" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Zm9-13 4 4"/></svg>Edit</button>
       <button id="cancel" class="utility" type="button" hidden>Cancel</button>
       <button id="save" class="utility" type="button" hidden>Save</button>
     </div>
@@ -163,123 +234,157 @@
 </section>
 <script>
   (() => {
-    const { id: launcherId, title, dailyLabel, moreLabel, items } = __LAUNCHER_OPTIONS__;
-    if (!Array.isArray(items)) return;
-    const bridge = window.phonebox;
-    const key = launcherId + "-visible";
-    const maxMask = (2 ** items.length) - 1;
-    document.body.dataset.launcher = launcherId;
-    document.title = title;
-    document.getElementById("launcher-title").textContent = title;
-    document.getElementById("daily-label").textContent = dailyLabel;
-    document.getElementById("more-label").textContent = moreLabel;
-    const groups = document.getElementById("groups");
-    const flat = launcherId === "web-launcher";
-    groups.classList.toggle("flat", flat);
-    const daily = document.getElementById("daily");
-    const more = document.getElementById("more");
-    const dailyTiles = daily.querySelector(".tiles");
-    const moreTiles = more.querySelector(".tiles");
-    const empty = document.getElementById("empty");
-    const edit = document.getElementById("edit");
-    const cancel = document.getElementById("cancel");
-    const save = document.getElementById("save");
-    const status = document.getElementById("status");
-    let visible = maxMask;
-    let draft = null;
-    let pending = null;
-    let timer;
-    let dailyMask = 0;
+    const options = __LAUNCHER_OPTIONS__;
+    const tabs = Array.isArray(options) ? options : [options];
+    const host = document.querySelector(".launcher");
+    const template = host.cloneNode(true);
+    let pushData, applyMask;
+    window.phonebox?.on("push", data => {
+      pushData = data;
+      applyMask?.(data);
+    });
+    function openTab(index) {
+      const { id: launcherId, title, dailyLabel, moreLabel, items } = tabs[index];
+      host.replaceChildren(...template.cloneNode(true).childNodes);
+      const nav = document.createElement("nav");
+      if (tabs.length > 1) {
+        document.body.classList.add("hub");
+        nav.className = "hub-tabs";
+        nav.setAttribute("aria-label","Web Hub");
+        tabs.forEach((tab,i) => {
+          const button = document.createElement("button");
+          button.textContent = tab.title;
+          button.setAttribute("aria-pressed",i === index);
+          button.onclick = () => { if (i !== index) openTab(i); };
+          nav.append(button);
+        });
+        host.querySelector("header").insertBefore(nav,host.querySelector(".tools"));
+      }
+      if (!Array.isArray(items)) return;
+      const bridge = window.phonebox;
+      const key = launcherId + "-visible";
+      const maxMask = (2 ** items.length) - 1;
+      document.body.dataset.launcher = launcherId;
+      document.title = title;
+      document.getElementById("launcher-title").textContent = tabs.length > 1 ? "Web Hub" : title;
+      document.getElementById("daily-label").textContent = dailyLabel;
+      document.getElementById("more-label").textContent = moreLabel;
+      const groups = document.getElementById("groups");
+      const flat = launcherId === "web-launcher";
+      groups.classList.toggle("flat", flat);
+      const daily = document.getElementById("daily");
+      const more = document.getElementById("more");
+      const dailyTiles = daily.querySelector(".tiles");
+      const moreTiles = more.querySelector(".tiles");
+      const empty = document.getElementById("empty");
+      const edit = document.getElementById("edit");
+      const cancel = document.getElementById("cancel");
+      const save = document.getElementById("save");
+      const status = document.getElementById("status");
+      let visible = maxMask;
+      let draft = null;
+      let pending = null;
+      let timer;
+      let dailyMask = 0;
 
-    const tiles = items.map(({ id, name, icon, mode, available, daily: inDaily, accent, domain }, index) => {
-      const bit = 2 ** index;
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "app";
-      tile.title = available ? name + " · " + (domain || mode) : name + " · Not installed";
-      const face = document.createElement("span");
-      face.className = "face";
-      if (accent) {
-        face.classList.add("tinted");
-        face.style.setProperty("--tile-accent", accent);
-      }
-      const logo = document.createElement("img");
-      logo.src = icon;
-      logo.alt = "";
-      face.appendChild(logo);
-      const label = document.createElement("span");
-      label.className = "name";
-      label.textContent = name;
-      tile.append(face, label);
-      if (domain) {
-        const host = document.createElement("small");
-        host.className = "project-host";
-        host.textContent = domain.endsWith(".vercel.app") ? "Vercel" : domain;
-        tile.appendChild(host);
-      }
-      tile.addEventListener("click", () => {
-        if (draft === null) {
-          bridge?.run(launcherId + "-" + id);
-          return;
+      const tiles = items.map(({ id, name, icon, mode, available, daily: inDaily, accent, domain }, index) => {
+        const bit = 2 ** index;
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "app";
+        tile.title = available ? name + " · " + (domain || mode) : name + " · Not installed";
+        const face = document.createElement("span");
+        face.className = "face";
+        if (accent) {
+          face.classList.add("tinted");
+          face.style.setProperty("--tile-accent", accent);
         }
-        draft ^= bit;
-        render();
+        const logo = document.createElement("img");
+        logo.src = icon;
+        logo.alt = "";
+        face.appendChild(logo);
+        const label = document.createElement("span");
+        label.className = "name";
+        label.textContent = name;
+        tile.append(face, label);
+        if (domain) {
+          const host = document.createElement("small");
+          host.className = "project-host";
+          host.textContent = domain.endsWith(".vercel.app") ? "Vercel" : domain;
+          tile.appendChild(host);
+        }
+        tile.addEventListener("click", () => {
+          if (draft === null) {
+            bridge?.run(launcherId + "-" + id);
+            return;
+          }
+          draft ^= bit;
+          render();
+        });
+        if (flat) {
+          groups.appendChild(tile);
+        } else if (inDaily) {
+          dailyMask |= bit;
+          dailyTiles.appendChild(tile);
+        } else {
+          moreTiles.appendChild(tile);
+        }
+        return { tile, bit, available };
       });
-      if (flat) {
-        groups.appendChild(tile);
-      } else if (inDaily) {
-        dailyMask |= bit;
-        dailyTiles.appendChild(tile);
-      } else {
-        moreTiles.appendChild(tile);
-      }
-      return { tile, bit, available };
-    });
 
-    function render() {
-      const editing = draft !== null;
-      edit.hidden = editing || !bridge;
-      cancel.hidden = save.hidden = !editing;
-      save.disabled = cancel.disabled = pending !== null;
-      empty.hidden = editing || visible !== 0;
-      daily.hidden = flat || (!editing && !(visible & dailyMask));
-      more.hidden = flat || (!editing && !(visible & (maxMask ^ dailyMask)));
-      groups.classList.toggle("single-group", !flat && (daily.hidden || more.hidden));
-      for (const { tile, bit, available } of tiles) {
-        tile.hidden = !editing && !(visible & bit);
-        tile.disabled = editing ? pending !== null : !available || !bridge;
-        if (editing) tile.setAttribute("aria-pressed", String(Boolean(draft & bit)));
-        else tile.removeAttribute("aria-pressed");
-      }
-    }
+      const kind = { "ai-launcher": "Apps · AI", "web-launcher": "Browser", "project-launcher": "Live sites" }[launcherId] ?? "Launcher";
+      const eyebrow = document.getElementById("launcher-eyebrow");
 
-    edit.addEventListener("click", () => { draft = visible; status.textContent = "Tap to show or hide"; render(); });
-    cancel.addEventListener("click", () => { draft = null; status.textContent = ""; render(); });
-    save.addEventListener("click", () => {
-      if (draft === visible) { draft = null; status.textContent = ""; render(); return; }
-      pending = draft;
-      status.textContent = "Saving…";
-      render();
-      bridge.run(launcherId + "-save", pending);
-      timer = setTimeout(() => {
-        pending = null;
-        status.textContent = "Save again";
+      function render() {
+        const editing = draft !== null;
+        for (const button of nav.children) button.disabled = editing;
+        const shown = tiles.filter(({ bit }) => visible & bit).length;
+        eyebrow.textContent = kind + " · " + shown + " of " + tiles.length;
+        edit.hidden = editing || !bridge;
+        cancel.hidden = save.hidden = !editing;
+        save.disabled = cancel.disabled = pending !== null;
+        empty.hidden = editing || visible !== 0;
+        daily.hidden = flat || (!editing && !(visible & dailyMask));
+        more.hidden = flat || (!editing && !(visible & (maxMask ^ dailyMask)));
+        groups.classList.toggle("single-group", !flat && (daily.hidden || more.hidden));
+        for (const { tile, bit, available } of tiles) {
+          tile.hidden = !editing && !(visible & bit);
+          tile.disabled = editing ? pending !== null : !available || !bridge;
+          if (editing) tile.setAttribute("aria-pressed", String(Boolean(draft & bit)));
+          else tile.removeAttribute("aria-pressed");
+        }
+      }
+
+      edit.addEventListener("click", () => { draft = visible; status.textContent = "Tap to show or hide"; render(); });
+      cancel.addEventListener("click", () => { draft = null; status.textContent = ""; render(); });
+      save.addEventListener("click", () => {
+        if (draft === visible) { draft = null; status.textContent = ""; render(); return; }
+        pending = draft;
+        status.textContent = "Saving…";
         render();
-      }, 7000);
-    });
+        bridge.run(launcherId + "-save", pending);
+        timer = setTimeout(() => {
+          pending = null;
+          status.textContent = "Save again";
+          render();
+        }, 7000);
+      });
 
-    bridge?.on("push", (data) => {
-      const mask = data?.[key]?.data;
-      if (!Number.isInteger(mask) || mask < 0 || mask > 65535) return;
-      visible = mask & maxMask;
-      if (pending === visible) {
-        clearTimeout(timer);
-        pending = draft = null;
-        status.textContent = "";
-      }
+      applyMask = data => {
+        const mask = data?.[key]?.data;
+        if (!Number.isInteger(mask) || mask < 0 || mask > 65535) return;
+        visible = mask & maxMask;
+        if (pending === visible) {
+          clearTimeout(timer);
+          pending = draft = null;
+          status.textContent = "";
+        }
+        render();
+      };
+      applyMask(pushData);
       render();
-    });
-    render();
+    }
+    openTab(0);
   })();
 </script>
 </body>

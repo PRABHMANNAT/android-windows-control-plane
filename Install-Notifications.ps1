@@ -19,7 +19,8 @@ if (-not $version -or $null -eq $settings.pages) {
 }
 
 $page = $settings.pages | Where-Object id -eq $pageId
-if ($page -and ($page.widgets.Count -ne 2 -or $page.widgets[0].id -ne 'notification-sessions' -or $page.widgets[1].id -ne 'windows-inbox')) {
+$cards = @($page.widgets | Where-Object id -ne 'notifications-glass-header')
+if ($page -and ($cards.Count -ne 2 -or $cards[0].id -ne 'notification-sessions' -or $cards[1].id -ne 'windows-inbox')) {
     throw "Page '$pageId' is already in use."
 }
 if (-not $page) {

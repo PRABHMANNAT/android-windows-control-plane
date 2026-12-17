@@ -5,29 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trackpad controls</title>
 <style>
+  @font-face {
+    font-family: Geist;
+    src: url("assets/geist-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
   * { box-sizing: border-box; }
+  :root {
+    --s1: #0f1216; --s2: #161a21; --s3: #1e232c;
+    --line: rgba(255, 255, 255, .08); --ink: #f4f6f9; --mute: #8f98a5; --accent: #7ff0c4;
+  }
   body {
-    margin: 0; height: 100vh; color: #f6f7f9;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+    margin: 0; height: 100vh; color: var(--ink);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+    font-family: Geist, Roboto, "Segoe UI", sans-serif;
     -webkit-tap-highlight-color: transparent; user-select: none;
   }
-  nav { display: grid; height: 100%; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  nav { display: grid; height: 100%; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 5px; min-width: 0; }
   [hidden] { display: none; }
   button {
-    display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
-    min-width: 0; border: 1px solid #36383d; border-radius: 11px; padding: 0;
-    background: #222429; color: inherit; touch-action: manipulation;
-    font: 500 clamp(9px, 9vw, 13px)/1.1 Roboto, "Segoe UI", sans-serif;
-    letter-spacing: -.015em; white-space: nowrap;
+    position: relative;
+    display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center;
+    min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 13px;
+    background: linear-gradient(180deg, var(--s2), var(--s1));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+    color: inherit; touch-action: manipulation;
+    font: 550 clamp(9px, 9vw, 12px)/1.1 Geist, Roboto, "Segoe UI", sans-serif;
+    letter-spacing: -.01em; white-space: nowrap;
   }
   svg {
-    width: min(20vw, 7vh); height: min(20vw, 7vh); fill: none;
-    stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+    width: min(19vw, 6.6vh); height: min(19vw, 6.6vh); fill: none;
+    stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
   }
-  .primary { background: #f3f5f8; color: #111317; border-color: #fff; }
-  .mode { background: #192434; color: #afd3ff; border-color: #31445c; }
-  button:active { background: #a8cdff; color: #0c1e36; }
-  button:focus-visible { outline: 2px solid #82bdff; outline-offset: -2px; }
+  .primary {
+    background: linear-gradient(180deg, #a3f6d6, var(--accent)); color: #06160f; border-color: transparent;
+    box-shadow: 0 2px 10px rgba(127, 240, 196, .2), inset 0 1px 0 rgba(255, 255, 255, .55);
+  }
+  .mode { background: transparent; color: var(--accent); border: 1px dashed rgba(127, 240, 196, .4); box-shadow: none; }
+  button span { color: inherit; }
+  button:not(.primary):not(.mode) span { color: #cdd3dc; }
+  button:active { background: var(--s3); border-color: rgba(255, 255, 255, .18); }
+  .primary:active { background: #63d9ad; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   @media (max-width: 90px), (max-height: 225px) {
     button span { display: none; }
     svg { width: min(28vw, 10vh); height: min(28vw, 10vh); }
@@ -35,9 +55,9 @@
   @media (min-aspect-ratio: 2/1) {
     body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
     nav { grid-template-rows: 1fr; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    button { font-size: clamp(9px, 3vw, 14px); }
+    button { font-size: clamp(9px, 3vw, 12px); }
     button span { display: block; }
-    svg { width: min(6vw, 21vh); height: min(6vw, 21vh); }
+    svg { width: min(6vw, 20vh); height: min(6vw, 20vh); }
   }
 </style>
 </head>
@@ -85,7 +105,7 @@
     <svg><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M4 20h6m4 0h6"/></svg>
     <span>Task view</span>
   </button>
-  <button data-page="laptop-media-system">
+  <button data-tab="media">
     <svg><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>
     <span>Media</span>
   </button>
@@ -159,7 +179,8 @@
       if (action.show) {
         button.closest('nav').hidden = true;
         document.getElementById(action.show).hidden = false;
-      } else if (action.page) window.phonebox.goto(action.page);
+      } else if (action.tab) window.phonebox.run("deck-tab-media");
+      else if (action.page) window.phonebox.goto(action.page);
       else window.phonebox.run('desktop-' + action.key);
     });
   });

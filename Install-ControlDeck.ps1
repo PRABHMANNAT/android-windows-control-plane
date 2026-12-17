@@ -5,6 +5,8 @@ param()
 $ErrorActionPreference = 'Stop'
 $endpoint = 'http://127.0.0.1:8765/api/settings'
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'control-deck-header.html') -Raw -Encoding UTF8
+$glass = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'glass.css') -Raw -Encoding UTF8
+$html = $html.Replace('<link rel="stylesheet" href="glass.css">', "<style>$glass</style>")
 $font = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2'))
 $html = $html.Replace('assets/geist-latin.woff2', 'data:font/woff2;base64,' + [Convert]::ToBase64String($font))
 $iconAsset = 'assets/windows-controls.svg'
@@ -20,7 +22,11 @@ if (-not $version -or $null -eq $settings.pages -or $null -eq $settings.shortcut
     throw 'The agent did not return a supported PhoneBox configuration.'
 }
 
+$node = (Get-Command node.exe).Source
+$switcher = Join-Path $dashboardDirectory 'Switch-AudioTab.cjs'
 $shortcuts = @(
+    @{ id = 'deck-tab-audio'; label = 'Audio tab'; cmd = $node; args = ('"{0}" audio' -f $switcher) }
+    @{ id = 'deck-tab-media'; label = 'Playback tab'; cmd = $node; args = ('"{0}" media' -f $switcher) }
     @{ id = 'laptop-deck-lock'; label = 'Lock PC'; cmd = 'builtin:lock' }
     @{ id = 'laptop-deck-sound-settings'; label = 'Sound settings'; cmd = 'ms-settings:sound' }
     @{ id = 'laptop-deck-desktop'; label = 'Show desktop'; cmd = 'builtin:keys'; args = 'win+d' }
@@ -45,9 +51,9 @@ foreach ($shortcut in $shortcuts) {
 }
 
 $card = @{
-    style = 'flat'; radius = 14; border = $true; shadow = $false
-    font = 'sans'; fontScale = 120; controlColor = '#f1f1f1'; controlFill = 10
-    sliderColor = '#f1f1f1'; sliderFill = 88
+    style = 'glass'; widgetFill = 38; useGlobalFill = $false; radius = 22; border = $true; shadow = $false
+    font = 'sans'; fontScale = 120; textColor = '#F4F6F9'; controlColor = '#EEF2F6'; controlFill = 10
+    sliderColor = '#DAE7F1'; sliderFill = 92
 }
 $mixerCard = $card.Clone()
 $mixerCard.fontScale = 113
@@ -93,14 +99,32 @@ $systemWidgets = @(
        options = @{ html = $systemHtml; transparent = $true }; appearance = $headerAppearance }
 )
 
+function Set-WidgetPortraitRows($Widgets, $Heights) {
+    $row = 0
+    for ($i = 0; $i -lt $Widgets.Count; $i++) {
+        $Widgets[$i].upright = @{ x = 0; y = $row; w = 6; h = $Heights[$i] }
+        $row += $Heights[$i]
+    }
+}
+Set-WidgetPortraitRows $audioWidgets @(1,4,3,4)
+Set-WidgetPortraitRows $mediaWidgets @(2,5,5)
+Set-WidgetPortraitRows $systemWidgets @(12)
+$legacy = $settings.pages | Where-Object id -eq 'laptop-media-system'
+if ($legacy -and (Compare-Object @($legacy.widgets.id) @($mediaWidgets.id))) {
+    throw 'The Media page has a custom layout.'
+}
+$deckPage = $settings.pages | Where-Object id -eq 'laptop-control-deck'
+$active = $audioWidgets
+if ($deckPage) {
+    if (-not (Compare-Object @($deckPage.widgets.id) @($mediaWidgets.id))) { $active = $mediaWidgets }
+    elseif (Compare-Object @($deckPage.widgets.id) @($audioWidgets.id)) { throw 'The Audio page has a custom layout.' }
+}
 $layouts = @(
-    @{ Id = 'laptop-control-deck'; Title = 'Audio Controls'; Widgets = $audioWidgets }
-    @{ Id = 'laptop-media-system'; Title = 'Media & Sound'; Widgets = $mediaWidgets }
+    @{ Id = 'laptop-control-deck'; Title = 'Audio & Media'; Widgets = $active }
     @{ Id = 'laptop-system-controls'; Title = 'Laptop Controls'; Widgets = $systemWidgets }
 )
-$pages = [Collections.Generic.List[object]]::new([object[]]$settings.pages)
-$anchor = $settings.pages | Where-Object id -eq 'laptop-storage'
-if (-not $anchor) { $anchor = $settings.pages | Where-Object id -eq 'desk' }
+$pages = [Collections.Generic.List[object]]::new([object[]]@($settings.pages | Where-Object id -ne 'laptop-media-system'))
+$anchor = $settings.pages | Where-Object id -eq 'desk'
 foreach ($layout in $layouts) {
     $page = $pages | Where-Object id -eq $layout.Id
     if ($page -and -not ($page.widgets | Where-Object id -eq $layout.Widgets[0].id)) {
@@ -111,6 +135,7 @@ foreach ($layout in $layouts) {
         if ($anchor) { $pages.Insert(($pages.IndexOf($anchor) + 1), $page) }
         else { $pages.Add($page) }
     }
+    $page | Add-Member -NotePropertyName upright -NotePropertyValue $true -Force
     $page.title = $layout.Title
     $page.enabled = $true
     $page | Add-Member -NotePropertyName appearance -NotePropertyValue @{ gap = 8; pagePadding = 11 } -Force
@@ -126,5 +151,8 @@ $request = @{
 }
 [IO.Directory]::CreateDirectory($dashboardDirectory) | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Close-LaptopApps.ps1') -Destination $closeScript -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Switch-AudioTab.cjs') -Destination $switcher -Force
+@{ audio = $audioWidgets; media = $mediaWidgets } | ConvertTo-Json -Depth 30 |
+    Set-Content -LiteralPath (Join-Path $dashboardDirectory 'audio-tabs.json') -Encoding utf8NoBOM
 Invoke-RestMethod @request | Out-Null
-Write-Output 'Installed Audio Controls, Media & Sound, and Laptop Controls.'
+Write-Output 'Installed Audio & Media and Laptop Controls.'

@@ -8,6 +8,8 @@ $endpoint = "$api/settings"
 $pageId = 'dual-clock'
 $widgetId = 'india-sydney'
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'clock.html') -Raw -Encoding UTF8
+$font = 'data:font/woff2;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2')))
+$html = $html.Replace('assets/geist-latin.woff2', $font)
 foreach ($filename in @('golden-temple.webp', 'sydney-opera-house.webp')) {
     $asset = "assets/$filename"
     $photoPath = Join-Path $PSScriptRoot $asset

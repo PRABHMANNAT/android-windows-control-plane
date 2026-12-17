@@ -38,6 +38,9 @@ foreach ($page in $settings.pages) {
         $stack = [ordered]@{ $page.widgets[0].id = 12 }
     } elseif ($stacks.ContainsKey($page.id)) {
         $stack = $stacks[$page.id]
+        if ($page.id -eq 'laptop-control-deck' -and 'laptop-media-header' -in $page.widgets.id) {
+            $stack = $stacks['laptop-media-system']
+        }
         # Missing places hide widgets in PhoneBox. Leave custom compositions intact.
         if ($page.widgets.Count -ne $stack.Count -or
             (Compare-Object @($stack.Keys) @($page.widgets.id))) {
@@ -56,7 +59,7 @@ foreach ($page in $settings.pages) {
     $page | Add-Member -NotePropertyName upright -NotePropertyValue $true -Force
     if (-not $timer -and $page.id -in 'services','focus','notifications') {
         $page | Add-Member -NotePropertyName appearance -NotePropertyValue @{
-            style = 'flat'; gap = 8; pagePadding = 8; padding = 12; radius = 14
+            style = 'flat'; gap = 8; pagePadding = 8; padding = 12; radius = 18
             font = 'sans'; fontScale = 120; textColor = '#F4F6FA'; border = $true; shadow = $false
             controlColor = '#E6EFFA'; controlFill = 12
         } -Force

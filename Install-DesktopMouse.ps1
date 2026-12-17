@@ -17,7 +17,7 @@ if ($existing -and -not ($existing.widgets | Where-Object id -eq 'desktop-switch
 }
 $pages = [Collections.Generic.List[object]]::new([object[]]@($settings.pages | Where-Object id -ne $pageId))
 $controls = $pages | Where-Object id -eq 'laptop-system-controls'
-if (-not $controls -or -not ($pages | Where-Object id -eq 'laptop-media-system')) {
+if (-not $controls -or -not ($pages | Where-Object id -eq 'laptop-control-deck')) {
     throw 'Install the Control Deck before adding the desktop and mouse page.'
 }
 
@@ -53,6 +53,8 @@ foreach ($shortcut in $shortcuts) {
 }
 
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'desktop-mouse.html') -Raw -Encoding UTF8
+$font = 'data:font/woff2;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2')))
+$html = $html.Replace('assets/geist-latin.woff2', $font)
 $page = [pscustomobject]@{
     id = $pageId; title = 'Desktops & Mouse'; enabled = $true
     appearance = @{ gap = 5; pagePadding = 5 }

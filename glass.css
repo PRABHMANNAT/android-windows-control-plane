@@ -1,0 +1,36 @@
+body.glass,body.hub,body[data-view=system] {
+  background:
+    radial-gradient(ellipse 92% 120% at 95% 126%,#0d1b2c 20%,#293c50 52%,transparent 53%),
+    radial-gradient(ellipse 100% 135% at 78% 134%,#293e53 44%,#6d8591 65%,transparent 66%),
+    radial-gradient(ellipse 95% 130% at -10% 123%,#152537 40%,#426071 68%,transparent 69%),
+    radial-gradient(ellipse 74% 115% at 98% 8%,#b19483,transparent 77%),
+    linear-gradient(145deg,#152438 4%,#485d74 50%,#aab2b9);
+  color:#fff;
+}
+.frost,body.hub .groups.flat,body.hub .groups .group,body[data-view=system] .action-grid {
+  background:linear-gradient(145deg,#ffffff11,#ffffff02),rgba(10,21,34,.43);
+  border:1px solid #ffffff24;
+  box-shadow:inset 0 1px 0 #ffffff17,0 6px 16px #0b162320;
+  border-radius:22px;
+  -webkit-backdrop-filter:blur(17px) saturate(105%);
+  backdrop-filter:blur(17px) saturate(105%);
+}
+body .segments,body.hub .hub-tabs,body .tabs {
+  display:flex; gap:2px; padding:3px; border-radius:30px;
+  background:#0b162b52; border:1px solid #ffffff24;
+  box-shadow:inset 0 1px 3px #12243825;
+}
+body .segments button,body.hub .hub-tabs button,body .tabs button {
+  border:none; background:transparent; font:550 13px Geist,system-ui;
+  color:#f7f9fb; height:34px; padding:0 16px; border-radius:24px;
+}
+body .segments button[aria-pressed=true],body.hub .hub-tabs button[aria-pressed=true],body .tabs button[aria-current=page] {
+  background:#f6f9fcf0; color:#172738; box-shadow:0 2px 6px #0002;
+}
+@media(max-width:560px) {
+  body .segments button,body.hub .hub-tabs button,body .tabs button {font-size:12px;padding:0 10px}
+}
+body[data-view=system] .eyebrow {display:none}
+body[data-view=system] {grid-template-columns:minmax(0,1fr)}
+body[data-view=system] .action-grid {min-width:0}
+body[data-view=system] .tabs button {padding-inline:clamp(5px,1.6vw,14px)}

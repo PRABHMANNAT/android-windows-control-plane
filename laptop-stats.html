@@ -10,195 +10,123 @@
     font-family: Geist;
     src: url("assets/geist-latin.woff2") format("woff2");
     font-style: normal;
-    font-weight: 400 700;
+    font-weight: 100 900;
     font-display: swap;
   }
-  :root {
-    color-scheme: dark;
-    font: clamp(12px, 3.7vmin, 22px) Geist, Roboto, "Segoe UI", sans-serif;
-    --base: #0b0d10;
-    --panel: #15181c;
-    --text: #fafafa;
-    --muted: #c6c6c6;
-    --edge: #30343a;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body { font-family: inherit; background: var(--base); color: var(--text); }
-  h1, h2, p, figure { margin: 0; }
-  .dashboard {
-    height: 100%;
-    padding: clamp(9px, 2.5vmin, 24px) clamp(10px, 3.4vmin, 31px);
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: clamp(7px, 1.8vmin, 17px);
-    overflow: auto;
-  }
-  .page-header, .page-status {
-    display: flex; justify-content: space-between; align-items: center; gap: .55rem;
-  }
-  h1 { color: var(--muted); font-size: 1rem; font-weight: 550; letter-spacing: -.02em; line-height: 1.2; }
-  .page-status { color: var(--muted); font-size: .84rem; white-space: nowrap; gap: .82rem; }
-  .status {
-    display: flex; align-items: center; gap: .41em;
-    padding-inline-start: .82rem; border-inline-start: 1px solid #454545;
-  }
-  .status::before { content: ""; width: .48em; height: .48em; border-radius: 50%; background: currentColor; }
-  .status[data-live="true"] { color: var(--text); }
-  .tiles {
-    min-height: 0; display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: clamp(7px, 2.05vmin, 20px);
-  }
-  [data-view="io"] .tiles { grid-template-rows: minmax(0, 1fr); }
-  .tile {
-    --trace: #4cebb0;
-    min-width: 0; min-height: 0; padding: .53rem .8rem;
-    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .58rem;
-    background: var(--panel);
-    border: 1px solid var(--edge); border-radius: .9rem;
-  }
-  [data-view="io"] .tile { padding: .85rem .95rem; }
-  .tile[data-metric="gpu"] { --trace: #6baaff; }
-  .tile[data-metric="ram"] { --trace: #bc9dff; }
-  .tile[data-metric="temp"] { --trace: #ffa16b; }
-  .tile[data-metric="disk"] { --trace: #d5e97b; }
-  .tile[data-metric="network"] { --trace: #56e3f9; --upload: #ef8cda; }
-  .tile-header {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem;
-  }
-  .tile h2 {
-    font-size: min(1.62rem, 3.1vw); font-weight: 650; line-height: 1.08; letter-spacing: -.032em;
-  }
-  .tile-header .note {
-    color: var(--muted); font-size: .88rem; line-height: 1.2; min-height: 1.2em; margin-top: .24rem;
-    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  }
-  .reading { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .reading strong {
-    color: var(--text); font-size: clamp(27px, min(11.4vh, 6vw), 97px);
-    font-weight: 580; letter-spacing: -.052em; line-height: .9;
-  }
-  .reading small { color: var(--muted); font-size: 1.15rem; font-weight: 520; }
-  .reading small:not(:empty) { margin-left: .25em; }
-  [data-view="io"] .reading strong { font-size: clamp(28px, min(14vh, 6.6vw), 126px); }
-  .plot {
-    min-width: 0; min-height: 0; display: grid;
-    grid-template-columns: minmax(0, 1fr) 3.75rem; gap: .42rem;
-  }
-  canvas {
-    display: block; inline-size: 100%; block-size: 100%; min-width: 0; min-height: 0;
-    background: #0c0f12; border-radius: .45rem;
-  }
-  .scale {
-    display: flex; flex-direction: column; justify-content: space-between; align-items: end;
-    min-width: 2.1rem; color: var(--muted); padding: 1px 0; line-height: 1;
-    white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .86rem;
-  }
-  .legend {
-    display: grid; gap: .42rem; font-size: .79rem;
-  }
-  .legend span { display: flex; align-items: center; gap: .28rem; }
-  .legend i { width: .56rem; height: 2px; border-radius: 2px; background: var(--trace); }
-  .legend .up { background: repeating-linear-gradient(to right, var(--upload) 0 44%, transparent 44% 60%); }
-  @media (max-aspect-ratio: 1/1) {
-    .dashboard { padding: 2vmin; }
-    .tiles {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: repeat(4, minmax(110px, 1fr));
-    }
-    [data-view="io"] .tiles { grid-template-rows: repeat(2, minmax(160px, 1fr)); }
-    .tile h2 { font-size: 1.5rem; }
-    .reading strong, [data-view="io"] .reading strong { font-size: min(11vw, 6.4vh); }
-    .page-header { flex-wrap: wrap; row-gap: .25rem; }
-    .page-status { font-size: .8rem; margin-left: auto; }
+  * { box-sizing:border-box }
+  html,body { height:100%; margin:0 }
+  body { font:440 clamp(12px,3.7vmin,20px) Geist,system-ui; font-variant-numeric:tabular-nums; -webkit-tap-highlight-color:transparent }
+  button { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
+  button:active { opacity:.72 }
+  [hidden] {display:none!important}
+  h1,h2,p,figure {margin:0}
+  main {height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:3.6vmin 4.2vmin;gap:3vmin}
+  header,.summary,.axis,.stats,.metric,.row {display:flex;align-items:center;justify-content:space-between}
+  header {gap:12px;padding:0 4px}
+  h1 {font-size:1.82em;letter-spacing:-.045em;font-weight:610}
+  #status {font-size:.92em;margin-right:auto;color:#e0e6ed;display:flex;align-items:center;gap:.45em}
+  #status:before {content:"";width:6px;height:6px;background:#ddd;border-radius:50%}
+  #status[data-live=true]:before {background:#b8e2cf}
+  .workspace {display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:3.4vmin;min-height:0}
+  aside {padding:2vmin;display:grid;grid-template-rows:repeat(4,1fr)}
+  .metric {position:relative;background:none;border:1px solid transparent;border-radius:16px;padding:0 1em;gap:.8em;text-align:left;min-width:0}
+  .metric svg {width:1.5em;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+  .metric span {margin-right:auto;font-size:1.08em;color:#f0f4f8}
+  .metric b {font-size:1.38em;font-weight:560;letter-spacing:-.045em}
+  .metric[aria-pressed=true] {background:#ffffff29;border-color:#ffffff2b;box-shadow:inset 0 1px #ffffff12,0 2px 5px #15273a18}
+  article {min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.6vmin;padding:4.5vmin 5.5vmin;min-width:0}
+  h2 {font-size:1.18em;font-weight:560;letter-spacing:-.025em}
+  .muted,.axis,.stats span,.row span {color:#dee6ed;font-size:.95em}
+  .muted {margin-top:3px}
+  .summary {gap:8px}
+  strong {font-size:clamp(30px,13vmin,84px);font-weight:470;line-height:1.1;letter-spacing:-.055em;white-space:nowrap}
+  small {font-size:.43em;letter-spacing:-.02em;margin-left:.15em;font-weight:480}
+  figure {min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+  canvas {display:block;width:100%;height:100%;min-height:0;min-width:0}
+  .axis {font-size:.82em}
+  .stats {border-top:1px solid #ffffff24;padding-top:2.9vmin}
+  .stats div {display:grid;gap:.25em}
+  .stats div:last-child {text-align:right}
+  .stats b,.row b {font-size:1.17em;font-weight:550}
+  #storage {padding:4vmin;display:flex;flex-direction:column;justify-content:space-between}
+  #storage strong {font-size:10.5vmin}
+  .track {height:8px;background:#ffffff26;border-radius:8px;overflow:hidden}
+  #bar {display:block;height:100%;background:#dde8f4}
+  .row {border-top:1px solid #ffffff22;padding-top:2vmin}
+  .network .summary strong {font-size:10vmin}
+  .network .stats div:not(:last-child) span:before {content:"";display:inline-block;width:13px;border-top:2px solid #e0efff;margin:0 5px 3px 0}
+  .network .stats div:nth-child(2):not(:last-child) span:before {border-top:2px dashed #f6ceae}
+  @media(max-aspect-ratio:1/1){
+    header {flex-wrap:wrap;gap:10px}
+    nav {width:100%} nav button {flex:auto}
+    #status {margin:0}
+    .workspace {grid-template-columns:1fr; grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}
+    article {grid-row:1}
+    #storage {padding:5vmin}
+    .metric {padding:0 1.2em}
+    .stats span {font-size:.87em}
   }
 </style>
+<link rel="stylesheet" href="glass.css">
 </head>
-<body>
-<main class="dashboard" data-view="performance" aria-labelledby="heading">
-  <header class="page-header">
-    <h1 id="heading">Laptop performance</h1>
-    <div class="page-status"><span>Last 60 seconds</span><span class="status" id="status" role="status">Waiting for laptop</span></div>
+<body class="glass">
+<main>
+  <header>
+    <h1>Performance</h1><span id="status" role="status">Connecting</span>
+    <nav class="segments" aria-label="Performance view">
+      <button data-mode="performance" aria-pressed="true">Overview</button>
+      <button data-mode="io" aria-pressed="false">Storage &amp; network</button>
+    </nav>
   </header>
-  <div class="tiles"></div>
-  <template id="performance-tiles">
-    <section class="tile" data-metric="cpu" aria-labelledby="cpu-title">
-      <header class="tile-header">
-        <div><h2 id="cpu-title">CPU load</h2><p class="note"></p></div>
-        <p class="reading"><strong>–</strong><small></small></p>
-      </header>
-      <figure class="plot"><canvas aria-label="CPU load over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
+  <div class="workspace">
+    <aside class="frost" id="metrics" aria-label="Choose a chart">
+      <button class="metric" data-key="cpu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22"/></svg><span>CPU</span><b>–</b></button>
+      <button class="metric" data-key="gpu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22V17H2ZM5 17V20H15V17M14 9H19M14 13H18M11 11A3 3 0 1 1 5 11A3 3 0 1 1 11 11"/></svg><span>GPU</span><b>–</b></button>
+      <button class="metric" data-key="ram" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6H22V17H2ZM6 10V13M10 10V13M14 10V13M18 10V13M6 17V20M10 17V20M14 17V20M18 17V20"/></svg><span>Memory</span><b>–</b></button>
+      <button class="metric" data-key="temp" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13V5A3 3 0 0 1 15 5V13A5 5 0 1 1 9 13ZM12 10V17M18 6H21M18 10H20"/></svg><span>GPU temp</span><b>–</b></button>
+    </aside>
+    <section id="storage" class="frost" hidden>
+      <h2>Drive C</h2>
+      <strong id="space">–</strong>
+      <div class="track"><span id="bar"></span></div>
+      <div class="row"><span>Used</span><b id="used">–</b></div>
+      <div class="row"><span>Capacity</span><b id="total">–</b></div>
+      <div class="row"><span>Full</span><b id="share">–</b></div>
     </section>
-    <section class="tile" data-metric="gpu" aria-labelledby="gpu-title">
-      <header class="tile-header">
-        <div><h2 id="gpu-title">GPU load</h2><p class="note"></p></div>
-        <p class="reading"><strong>–</strong><small></small></p>
-      </header>
-      <figure class="plot"><canvas aria-label="GPU load over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
-    </section>
-    <section class="tile" data-metric="ram" aria-labelledby="ram-title">
-      <header class="tile-header">
-        <div><h2 id="ram-title">Memory used</h2><p class="note"></p></div>
-        <p class="reading"><strong>–</strong><small></small></p>
-      </header>
-      <figure class="plot"><canvas aria-label="Memory used over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
-    </section>
-    <section class="tile" data-metric="temp" aria-labelledby="temp-title">
-      <header class="tile-header">
-        <div><h2 id="temp-title">GPU temp</h2><p class="note"></p></div>
-        <p class="reading"><strong>–</strong><small></small></p>
-      </header>
-      <figure class="plot"><canvas aria-label="GPU temperature over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
-    </section>
-  </template>
-  <template id="io-tiles">
-    <section class="tile" data-metric="disk" aria-labelledby="disk-title">
-      <header class="tile-header">
-        <div><h2 id="disk-title">C: free space</h2><p class="note"></p></div>
-        <p class="reading"><strong>–</strong><small></small></p>
-      </header>
-      <figure class="plot"><canvas aria-label="C drive free space over the last minute" role="img"></canvas><div class="scale" aria-hidden="true"><span class="limit"></span><span>0</span></div></figure>
-    </section>
-    <section class="tile" data-metric="network" aria-labelledby="network-title">
-      <header class="tile-header">
-        <div><h2 id="network-title">Network</h2><p class="note"></p></div>
-        <p class="reading"><strong>–</strong><small></small></p>
-      </header>
-      <figure class="plot">
-        <canvas aria-label="Download and upload rates over the last minute" role="img"></canvas>
-        <div class="scale" aria-hidden="true">
-          <span class="limit"></span>
-          <span class="legend"><span><i></i>Down</span><span><i class="up"></i>Up</span></span>
-          <span>0</span>
-        </div>
-      </figure>
-    </section>
-  </template>
+    <article class="frost">
+      <div class="summary">
+        <div><h2 id="name"></h2><p class="muted" id="sub"></p></div>
+        <strong><span id="number">–</span><small id="unit"></small></strong>
+      </div>
+      <figure><canvas role="img"></canvas><div class="axis"><span>60s ago</span><span id="range"></span><span>Now</span></div></figure>
+      <div class="stats">
+        <div><span></span><b></b></div><div><span></span><b></b></div><div><span></span><b></b></div>
+      </div>
+    </article>
+  </div>
 </main>
 <script>
   (() => {
+    const $ = id => document.getElementById(id);
+    const canvas = document.querySelector("canvas");
+    const tile = {canvas,ctx:canvas.getContext("2d"),color:"#e0efff",uploadColor:"#f6ceae"};
+    const names = {cpu:"CPU load",gpu:"GPU load",ram:"Memory",temp:"GPU temperature",network:"Download"};
+    let chosen = "cpu", io = false;
+    const buttons = [...document.querySelectorAll(".metric")];
+    const tabs = [...document.querySelectorAll("[data-mode]")];
+    buttons.forEach(button => button.onclick = () => {chosen = button.dataset.key; render();});
+    tabs.forEach(tab => tab.onclick = () => {
+      io = tab.dataset.mode === "io";
+      $("metrics").hidden = io;
+      $("storage").hidden = !io;
+      document.querySelector("article").classList.toggle("network",io);
+      tabs.forEach(t => t.setAttribute("aria-pressed",t === tab));
+      render();
+    });
     const windowMs = 60_000;
-    const sampleMs = 2_400;
-    const gapMs = sampleMs * 2.5;
+    const sampleMs = 950;
+    const gapMs = 5_000;
     const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
-    const { view } = document.querySelector(".dashboard").dataset;
-    const grid = document.querySelector(".tiles");
-    grid.append(document.getElementById(view + "-tiles").content.cloneNode(true));
-    const tiles = Object.fromEntries(Array.from(grid.querySelectorAll("[data-metric]"), (section) => {
-      const canvas = section.querySelector("canvas");
-      const style = getComputedStyle(section);
-      return [section.dataset.metric, {
-        canvas, ctx: canvas.getContext("2d"),
-        color: style.getPropertyValue("--trace").trim(),
-        uploadColor: style.getPropertyValue("--upload").trim(),
-        number: section.querySelector(".reading strong"),
-        unit: section.querySelector(".reading small"),
-        note: section.querySelector(".note"),
-        limit: section.querySelector(".limit"),
-      }];
-    }));
     const status = document.getElementById("status");
     const history = [];
     let lastSample = -Infinity, lastFrame, agentRun, lastSequence;
@@ -213,6 +141,14 @@
       return [Math.round(bits), "bps"];
     }
 
+    function bytes(value) {
+      if (!Number.isFinite(value)) return "–";
+      if (value >= 1e9) return fmt(value / 1e9) + " GB";
+      if (value >= 1e6) return fmt(value / 1e6) + " MB";
+      if (value >= 1e3) return fmt(value / 1e3) + " kB";
+      return Math.round(value) + " B";
+    }
+
     function telemetry(pc) {
       const gpu = pc.gpu ?? pc.gpus?.[0];
       const disk = pc.disks?.find(({ name }) => name?.toUpperCase().startsWith("C:"));
@@ -220,31 +156,36 @@
       const space = Number.isFinite(disk?.usedGb) && disk.totalGb > 0 ? Math.max(0, disk.totalGb - disk.usedGb) : null;
       const down = Number.isFinite(pc.netDownBps) ? pc.netDownBps * 8 : null;
       const up = Number.isFinite(pc.netUpBps) ? pc.netUpBps * 8 : null;
-      const [upload, uploadUnit] = rate(up);
 
       return {
         cpu: { value: pc.cpu, unit: "%", note: pc.cpuName?.replace(/ with .*$/i, "") },
         gpu: { value: gpu?.util, unit: "%", note: gpu?.name?.replace(/^NVIDIA GeForce /i, "") },
-        ram: { value: memory, unit: "%", note: fmt(pc.ramUsedGb) + " / " + fmt(pc.ramTotalGb) + " GB" },
+        ram: { value: memory, unit: "%", note: fmt(pc.ramUsedGb) + " of " + fmt(pc.ramTotalGb) + " GB" },
         temp: { value: gpu?.temp, unit: "°C" },
-        disk: { value: space, unit: "GB", note: fmt(disk?.totalGb) + " GB total", capacity: disk?.totalGb },
-        network: { value: down, upload: up, note: upload === null ? "Upload unavailable" : "Up " + fmt(upload) + " " + uploadUnit },
+        disk: { value: space, unit: "GB free", used: disk?.usedGb, capacity: disk?.totalGb },
+        network: { value: down, upload: up, downBytes: pc.netDownBps, upBytes: pc.netUpBps },
       };
     }
 
-    function peak(metric, field = "value") {
-      return Math.max(0, ...history.map(({ stats }) => stats[metric][field] ?? 0));
+    function series(metric, field = "value") {
+      return history.map(({ stats }) => stats[metric][field]).filter(Number.isFinite);
+    }
+    function peak(metric, field = "value") { return Math.max(0, ...series(metric, field)); }
+    function average(metric) {
+      const values = series(metric);
+      return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
     }
 
-    function ceiling(metric, info) {
-      if (metric === "disk") return Math.max(1, info?.capacity ?? 1);
+    function ceiling(metric) {
       if (metric === "temp") return Math.max(100, Math.ceil(peak(metric) / 20) * 20);
+      if (metric === "gpu") return [10,25,50,100].find(max => peak(metric) <= max) ?? 100;
       if (metric !== "network") return 100;
       const top = Math.max(1_000, peak(metric), peak(metric, "upload"));
       const magnitude = 10 ** Math.floor(Math.log10(top));
       return [1, 2, 5, 10].find((multiple) => multiple * magnitude >= top) * magnitude;
     }
 
+    // Separate samples across gaps in the connection.
     function paintLine(ctx, points, color, width, height, fill) {
       const groups = [];
       let line = null;
@@ -257,28 +198,34 @@
         line.push(point);
       }
       ctx.strokeStyle = color;
-      ctx.lineWidth = fill ? 1.8 : 1.5;
-      ctx.setLineDash(fill ? [] : [3, 2]);
-      ctx.lineJoin = "round";
+      ctx.lineWidth = fill ? 2 : 1.6;
+      ctx.setLineDash(fill ? [] : [4, 3]);
+      ctx.lineJoin = ctx.lineCap = "round";
       for (const group of groups) {
         const [startX, startY] = group[0];
         ctx.beginPath();
         if (group.length === 1) {
           ctx.fillStyle = color;
-          ctx.arc(startX, startY, 1.7, 0, Math.PI * 2);
+          ctx.arc(startX, startY, 1.8, 0, Math.PI * 2);
           ctx.fill();
           continue;
         }
         ctx.moveTo(startX, startY);
-        for (const [x, y] of group.slice(1)) ctx.lineTo(x, y);
+        // Horizontal tangents keep every measured peak without overshoot.
+        for (let i = 1; i < group.length; i++) {
+          const [x,y] = group[i-1], [nx,ny] = group[i];
+          const mid = (x+nx)/2;
+          ctx.bezierCurveTo(mid,y,mid,ny,nx,ny);
+        }
         ctx.stroke();
         if (fill) {
           ctx.lineTo(group.at(-1)[0], height);
           ctx.lineTo(startX, height);
           ctx.closePath();
           const tint = ctx.createLinearGradient(0, 0, 0, height);
-          tint.addColorStop(0, color + "40");
-          tint.addColorStop(1, color + "0b");
+          tint.addColorStop(0, color + "50");
+          tint.addColorStop(.7, color + "1c");
+          tint.addColorStop(1, color + "00");
           ctx.fillStyle = tint;
           ctx.fill();
         }
@@ -287,7 +234,11 @@
       const latest = points.at(-1);
       if (latest && groups.at(-1)?.length > 1) {
         ctx.beginPath();
-        ctx.arc(latest[0], latest[1], 2.25, 0, Math.PI * 2);
+        ctx.arc(latest[0], latest[1], 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = color + "33";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(latest[0], latest[1], 2.6, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
       }
@@ -295,10 +246,11 @@
 
     function draw(metric, tile) {
       const { canvas, ctx, color } = tile;
+      if (!canvas || !ctx) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      if (!ctx || width < 4 || height < 4) return;
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
+      if (width < 4 || height < 4) return;
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
       const screenWidth = Math.round(width * ratio);
       const screenHeight = Math.round(height * ratio);
       if (canvas.width !== screenWidth) canvas.width = screenWidth;
@@ -306,29 +258,37 @@
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
       ctx.beginPath();
-      ctx.strokeStyle = "#303030";
-      ctx.lineWidth = .7;
+      ctx.strokeStyle = "rgba(255,255,255,.07)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
       for (let x = 1; x < 6; x++) {
-        ctx.moveTo(width * x / 6, 0);
-        ctx.lineTo(width * x / 6, height);
+        ctx.moveTo(width*x/6,0);
+        ctx.lineTo(width*x/6,height);
       }
       for (let y = 1; y < 4; y++) {
-        ctx.moveTo(0, height * y / 4);
-        ctx.lineTo(width, height * y / 4);
+        const row = Math.round(height * y / 4) + .5;
+        ctx.moveTo(0, row);
+        ctx.lineTo(width, row);
       }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.moveTo(0, height - .5);
+      ctx.lineTo(width, height - .5);
       ctx.stroke();
 
       const newest = history.at(-1);
       if (!newest) return;
-      const max = ceiling(metric, newest.stats[metric]);
+      const max = ceiling(metric);
       const [limit, unit] = metric === "network" ? rate(max) : [max, newest.stats[metric].unit];
-      setText(tile.limit, fmt(limit) + (unit === "%" ? "" : " ") + unit);
+      setText($("range"), "0 – " + fmt(limit) + (unit === "%" ? "" : " ") + unit);
 
       const points = (field) => history.map((frame) => {
         const value = frame.stats[metric][field];
         if (!Number.isFinite(value)) return null;
-        const x = 3 + (width - 6) * (1 - (newest.at - frame.at) / windowMs);
-        const y = 3 + (height - 6) * (1 - Math.max(0, Math.min(1, value / max)));
+        const x = 3 + (width - 9) * (1 - (newest.at - frame.at) / windowMs);
+        const y = 4 + (height - 7) * (1 - Math.max(0, Math.min(1, value / max)));
         return [x, y];
       });
       paintLine(ctx, points("value"), color, width, height, true);
@@ -336,13 +296,53 @@
     }
 
     function setText(element, text) {
-      if (element.textContent !== text) element.textContent = text;
+      if (element && element.textContent !== text) element.textContent = text;
+    }
+
+    function render() {
+      const key = io ? "network" : chosen;
+      const stats = history.at(-1)?.stats;
+      $("name").textContent = names[key];
+      canvas.setAttribute("aria-label",names[key]+" over the last minute");
+      for (const button of buttons) {
+        const item = stats?.[button.dataset.key];
+        button.setAttribute("aria-pressed",button.dataset.key === chosen);
+        setText(button.querySelector("b"),Number.isFinite(item?.value) ? Math.round(item.value)+item.unit : "–");
+      }
+      if (!stats) return;
+      const current = stats[key];
+      const valid = Number.isFinite(current.value);
+      const [n,unit] = io ? rate(current.value) : [valid ? Math.round(current.value) : null,current.unit];
+      setText($("number"),fmt(n));
+      setText($("unit"),valid ? unit : "");
+      setText($("sub"),!valid ? "Unavailable" : io ? "Last 60 seconds" : current.note || stats.gpu.note || "Last 60 seconds");
+      let facts;
+      if (io) {
+        const d = stats.disk;
+        const share = d.capacity > 0 && Number.isFinite(d.used) ? Math.round(100*d.used/d.capacity) : null;
+        $("bar").style.width = (share ?? 0)+"%";
+        setText($("share"), share === null ? "–" : share+"%");
+        for (const [id,value] of [["space",d.value],["used",d.used],["total",d.capacity]])
+          setText($(id),Number.isFinite(value) ? Math.round(value)+" GB"+(id === "space" ? " free" : "") : "–");
+        const moved = field => series("network",field).length ? bytes(history.reduce((sum,f)=>sum+(f.stats.network[field] ?? 0)*f.elapsed,0)) : "–";
+        const [up,suffix] = rate(current.upload);
+        facts = [["Downloaded",moved("downBytes")],["Uploaded",moved("upBytes")],["Upload rate",fmt(up)+" "+suffix]];
+      } else {
+        const values = series(key);
+        const reading = x => values.length ? fmt(x)+unit : "–";
+        facts = [["Minimum",reading(Math.min(...values))],["Average",reading(average(key))],["Peak",reading(peak(key))]];
+      }
+      document.querySelectorAll(".stats div").forEach((el,i)=>{
+        setText(el.firstElementChild,facts[i][0]);
+        setText(el.lastElementChild,facts[i][1]);
+      });
+      draw(key,tile);
     }
 
     function freshness() {
       const live = lastFrame !== undefined && performance.now() - lastFrame < 12_000;
       status.dataset.live = String(live);
-      setText(status, live ? "Live" : lastFrame === undefined ? "Waiting for laptop" : "Last reading");
+      setText(status, live ? "Live" : lastFrame === undefined ? "Connecting" : "Last reading");
     }
 
     function read({ pc } = {}) {
@@ -357,31 +357,18 @@
       lastSequence = pc.seq;
       lastFrame = performance.now();
       if (document.hidden || lastFrame - lastSample < sampleMs) return;
+      const elapsed = (Number.isFinite(lastSample) ? Math.min(lastFrame - lastSample, gapMs) : sampleMs) / 1000;
       lastSample = lastFrame;
       const stats = telemetry(pc);
-      history.push({ at: lastFrame, stats });
+      history.push({ at: lastFrame, stats, elapsed });
       while (history[0].at < lastFrame - windowMs) history.shift();
 
-      for (const [id, tile] of Object.entries(tiles)) {
-        const { value, unit, note } = stats[id];
-        const available = Number.isFinite(value);
-        const [shown, suffix] = id === "network" ? rate(value) : [available ? Math.round(value) : null, unit];
-        setText(tile.number, fmt(shown));
-        setText(tile.unit, available ? suffix + (id === "network" ? " ↓" : "") : "");
-        setText(tile.note, !available ? "Unavailable" : id === "temp" ? "Peak " + fmt(peak(id)) + " °C" : note ?? "");
-        draw(id, tile);
-      }
+      render();
       freshness();
     }
 
-    const charts = new Map(Object.entries(tiles).map(([id, tile]) => [tile.canvas, { id, tile }]));
-    const observer = new ResizeObserver((entries) => {
-      for (const { target } of entries) {
-        const { id, tile } = charts.get(target);
-        draw(id, tile);
-      }
-    });
-    for (const canvas of charts.keys()) observer.observe(canvas);
+    new ResizeObserver(render).observe(canvas);
+    render();
     window.phonebox?.on("state", read);
     setInterval(freshness, 4_000);
   })();

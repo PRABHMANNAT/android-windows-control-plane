@@ -13,6 +13,8 @@ if ([int](& $node.Source -p 'process.versions.node.split(".")[0]') -lt 18) {
     throw 'The GitHub activity collector needs Node.js 18 or newer.'
 }
 $html = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'github-activity.html') -Raw -Encoding UTF8).Replace('PRABHMANNAT', $Login)
+$font = 'data:font/woff2;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2')))
+$html = $html.Replace('assets/geist-latin.woff2', $font)
 $snapshot = Invoke-WebRequest -Uri $endpoint -TimeoutSec 10
 $settings = $snapshot.Content | ConvertFrom-Json
 $version = @($snapshot.Headers['X-Config-Version'])[0]

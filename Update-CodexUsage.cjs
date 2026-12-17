@@ -56,15 +56,55 @@ function globalResets(dataset, now) {
   };
 }
 
-function quotaHistory(previous, providers, now) {
+// Only aggregate counts leave this process. Repeated streaming chunks share a message ID.
+async function localClaude(now, root = require("node:path").join(require("node:os").homedir(), ".claude", "projects")) {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const readline = require("node:readline");
+  const messages = new Map();
+  const fields = ["input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"];
+  const cutoff = now - 7 * day;
+  async function visit(dir) {
+    for (const entry of await fs.promises.readdir(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) { await visit(file); continue; }
+      if (!entry.isFile() || !file.endsWith(".jsonl") || (await fs.promises.stat(file)).mtimeMs < cutoff) continue;
+      const lines = readline.createInterface({ input: fs.createReadStream(file), crlfDelay: Infinity });
+      for await (const line of lines) {
+        if (!line.includes('"usage"')) continue;
+        let row;
+        try { row = JSON.parse(line); } catch { continue; }
+        const msg = row?.message;
+        if (row?.type !== "assistant" || !msg?.id || !msg.usage) continue;
+        const at = Date.parse(row.timestamp);
+        if (!(at >= cutoff && at <= now)) continue;
+        const prev = messages.get(msg.id);
+        const counts = fields.map((k,i) => Math.max(prev?.counts[i] ?? 0,
+          Number.isSafeInteger(msg.usage[k]) ? msg.usage[k] : 0));
+        messages.set(msg.id, { at: Math.max(at, prev?.at ?? 0), counts });
+      }
+    }
+  }
+  await visit(root);
+  const totals = [1, 7].map(days => {
+    const sum = [0,0,0,0];
+    for (const {at, counts} of messages.values()) {
+      if (at >= now - days * day) counts.forEach((n,i) => sum[i] += n);
+    }
+    return sum;
+  });
+  return { at: now, totals };
+}
+
+function quotaHistory(previous, providers, now, provider = "codex") {
   const recent = previous.filter(({ at }) => at >= now - 2 * day);
-  const codex = providers.find(({ id }) => id === "codex");
-  if (!codex || codex.error || !Number.isFinite(codex.updatedAt) ||
-      codex.updatedAt < now - hour || recent.some(({ at }) => at === codex.updatedAt)) return recent;
-  const windows = (codex.limits ?? [])
+  const account = providers.find(({ id }) => id === provider);
+  if (!account || account.error || !Number.isFinite(account.updatedAt) ||
+      account.updatedAt < now - hour || recent.some(({ at }) => at === account.updatedAt)) return recent;
+  const windows = (account.limits ?? [])
     .filter(({ percent, resetsAt }) => Number.isFinite(percent) && percent >= 0 && percent <= 100 && resetsAt > now)
     .map(({ label, percent, resetsAt, windowSec }) => ({ label, percent, resetsAt, windowSec }));
-  if (windows.length) recent.push({ at: codex.updatedAt, plan: codex.plan, windows });
+  if (windows.length) recent.push({ at: account.updatedAt, plan: account.plan, windows });
   return recent.slice(-192);
 }
 
@@ -73,6 +113,9 @@ async function update() {
   const previous = current ? (await current.json()).data : {};
   const next = { globalResets: previous.globalResets, history: previous.history ?? [] };
   const now = Date.now();
+  next.claudeHistory = previous.claudeHistory ?? [];
+  try { next.claudeLocal = await localClaude(now); }
+  catch { next.claudeLocal = previous.claudeLocal; }
   if (!next.globalResets?.fetchedAt || now - next.globalResets.fetchedAt >= 10 * 60_000) {
     try {
       const response = await request(source, {
@@ -85,7 +128,9 @@ async function update() {
   }
   try {
     const response = await request(agent + "/api/quotas");
-    next.history = quotaHistory(previous.history ?? [], (await response.json()).providers ?? [], now);
+    const providers = (await response.json()).providers ?? [];
+    next.history = quotaHistory(next.history, providers, now);
+    next.claudeHistory = quotaHistory(next.claudeHistory, providers, now, "claude");
   } catch (error) {
     console.warn(error.message);
   }
@@ -101,4 +146,4 @@ async function update() {
 if (require.main === module) {
   update().catch((error) => { console.error(error.message); process.exitCode = 1; });
 }
-module.exports = { globalResets, quotaHistory };
+module.exports = { globalResets, quotaHistory, localClaude };

@@ -6,51 +6,75 @@
 <meta name="color-scheme" content="dark">
 <title>GitHub activity</title>
 <style>
+  @font-face {
+    font-family: Geist;
+    src: url("assets/geist-latin.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
   :root {
     color-scheme: dark;
-    font: clamp(12px, 3.65vmin, 20px) Roboto, "Segoe UI", system-ui, sans-serif;
-    --canvas: #0b0d11;
-    --panel: #14181f;
-    --line: #303743;
-    --muted: #b7c1ce;
-    --ink: #f2f5f9;
-    --accent: #a6efcc;
-    --l0: #262e38;
-    --l1: #265343;
-    --l2: #3b876a;
-    --l3: #61bb90;
-    --l4: #a6efcc;
+    font: clamp(11px, 3.45vmin, 19px) Geist, Roboto, "Segoe UI", system-ui, sans-serif;
+    --canvas: #060709;
+    --s1: #0f1216;
+    --s2: #151920;
+    --line: rgba(255, 255, 255, .075);
+    --line2: rgba(255, 255, 255, .13);
+    --muted: #8b94a1;
+    --ink2: #c8ced7;
+    --ink: #f4f6f9;
+    --accent: #7ff0c4;
+    --l0: #1a1f26;
+    --l1: #17463a;
+    --l2: #22785c;
+    --l3: #3fb88a;
+    --l4: #8ff5cc;
   }
   *, *::before, *::after { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { color: var(--ink); background: var(--canvas); }
+  body {
+    color: var(--ink);
+    background: radial-gradient(70% 60% at 100% 0%, #0f1a17, transparent 70%), var(--canvas);
+    -webkit-tap-highlight-color: transparent;
+  }
   [hidden] { display: none !important; }
   h1, h2, p { margin: 0; }
   button { color: inherit; font: inherit; }
   .shell {
-    height: 100%; padding: clamp(9px, 3vmin, 24px);
-    overflow: auto; border-radius: clamp(10px, 3vmin, 25px);
-    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .8rem;
+    height: 100%; padding: clamp(8px, 2.6vmin, 20px) clamp(10px, 3vmin, 22px);
+    overflow: auto;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .65rem;
   }
   header, .calendar-heading, .calendar-footer, .card-heading {
     display: flex; justify-content: space-between; align-items: baseline; gap: .8rem;
   }
   header { align-items: center; }
-  h1 { font-size: 1.8rem; font-weight: 540; letter-spacing: -.045em; line-height: 1.08; }
-  h2 { font-size: 1.04rem; font-weight: 550; letter-spacing: -.015em; }
+  .eyebrow { color: var(--muted); font-size: .62rem; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; }
+  h1 { font-size: 1.3rem; font-weight: 600; letter-spacing: -.035em; line-height: 1.1; margin-top: .12rem; }
+  h2 { font-size: .62rem; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
   .muted { color: var(--muted); }
-  .profile { color: var(--muted); font-size: .92rem; margin-top: .22rem; }
-  .year-summary { text-align: end; }
-  .year-total {
-    display: block; color: var(--accent); font-size: 2.1rem; font-weight: 540;
-    font-variant-numeric: tabular-nums; letter-spacing: -.045em; line-height: 1;
+  .profile { color: var(--muted); }
+  .stats { display: flex; gap: .4rem; }
+  .stat {
+    min-width: 0; padding: .4rem .7rem; border-radius: .75rem; text-align: end;
+    background: rgba(255, 255, 255, .03); box-shadow: inset 0 0 0 1px var(--line);
   }
-  .year-summary small { display: block; margin-top: .22rem; font-size: .8rem; color: var(--muted); }
+  .stat strong {
+    display: block; font-size: 1.25rem; font-weight: 560; letter-spacing: -.04em; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat small { display: block; margin-top: .22rem; font-size: .6rem; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; font-weight: 650; white-space: nowrap; }
+  .stat.primary { background: linear-gradient(180deg, rgba(127, 240, 196, .12), rgba(127, 240, 196, .03)); box-shadow: inset 0 0 0 1px rgba(127, 240, 196, .3); }
+  .stat.primary strong { color: var(--accent); }
+  .year-total { color: var(--accent); }
+  .calendar, .card {
+    min-width: 0;
+    background: linear-gradient(180deg, var(--s2), var(--s1)); border: 1px solid var(--line); border-radius: 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+  }
   .calendar {
-    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .52rem;
-    min-width: 0; min-height: 0;
-    background: var(--panel); border: 1px solid var(--line); border-radius: .7rem;
-    padding: .65rem .82rem;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: .45rem;
+    min-height: 0; padding: .6rem .8rem .5rem;
   }
   .map { flex: 0 0 100%; height: min(100%, 13vw + 1.5rem); }
   .map-scroller {
@@ -59,73 +83,78 @@
   }
   .map-content {
     display: grid;
-    grid-template-columns: 2.1rem repeat(var(--weeks), minmax(0, 1fr));
+    grid-template-columns: 2rem repeat(var(--weeks), minmax(0, 1fr));
     grid-template-rows: 1rem repeat(7, minmax(0, 1fr));
-    gap: clamp(2px, .5vmin, 4px);
+    gap: clamp(2px, .55vmin, 4px);
     min-width: 31rem;
     height: 100%;
     align-items: center;
   }
-  .month, .weekday { color: var(--muted); font-size: .82rem; line-height: 1; white-space: nowrap; }
+  .month, .weekday { color: var(--muted); font-size: .66rem; line-height: 1; white-space: nowrap; }
   .month { grid-row: 1; }
   .weekday { grid-column: 1; }
   .cell {
     display: block; inline-size: 100%; block-size: 100%;
-    min-height: 0; padding: 0; border: 0; border-radius: 2px; cursor: pointer;
+    min-height: 0; padding: 0; border: 0; border-radius: 22%; cursor: pointer;
   }
   .l0 { background: var(--l0); }
   .l1 { background: var(--l1); }
   .l2 { background: var(--l2); }
   .l3 { background: var(--l3); }
-  .l4 { background: var(--l4); }
+  .l4 { background: var(--l4); box-shadow: 0 0 6px rgba(143, 245, 204, .35); }
   .cell[aria-pressed="true"], :focus-visible {
-    outline: 1px solid var(--ink); outline-offset: 1px; z-index: 1;
+    outline: 1.5px solid var(--ink); outline-offset: 1px; z-index: 1;
   }
-  .calendar-footer { align-items: center; font-size: .86rem; min-height: 1.15rem; }
-  .calendar-footer output { color: var(--accent); font-weight: 500; }
-  .legend { display: flex; align-items: center; gap: .25rem; white-space: nowrap; font-size: .75rem; }
-  .legend i { width: .67rem; height: .67rem; border-radius: 2px; }
-  .lower { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: .8rem; }
-  .card {
-    padding: .66rem .82rem;
-    background: var(--panel); border: 1px solid var(--line); border-radius: .7rem; min-width: 0;
-  }
+  .calendar-footer { align-items: center; font-size: .74rem; min-height: 1.1rem; }
+  .calendar-footer output { color: var(--accent); font-weight: 600; }
+  .legend { display: flex; align-items: center; gap: .22rem; white-space: nowrap; font-size: .62rem; }
+  .legend i { width: .62rem; height: .62rem; border-radius: 22%; }
+  .lower { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: .65rem; }
+  .card { padding: .6rem .8rem; }
   .card-heading { align-items: center; }
-  .subhead { font-size: .8rem; color: var(--muted); margin-top: .13rem; }
+  .subhead { font-size: .7rem; color: var(--muted); margin-top: .2rem; }
   .commit-total {
-    color: var(--accent); font-size: 1.64rem; font-variant-numeric: tabular-nums;
-    line-height: 1; letter-spacing: -.035em; white-space: nowrap;
+    color: var(--accent); font-size: 1.5rem; font-weight: 560; font-variant-numeric: tabular-nums;
+    line-height: 1; letter-spacing: -.04em; white-space: nowrap;
   }
-  .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .43rem; height: clamp(35px, 13.7vh, 111px); margin: .45rem 0 .3rem; }
+  .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .4rem; height: clamp(34px, 13vh, 110px); margin: .45rem 0 .3rem; }
   .bar {
-    display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: .2rem;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: .22rem;
     padding: 0; border: 0; background: transparent; cursor: pointer;
   }
-  .bar i { align-self: end; width: 68%; height: var(--amount); background: var(--l2); border-radius: 3px 3px 0 0; }
-  .bar[aria-pressed="true"] i { background: var(--accent); }
-  .bar span { font-size: .79rem; color: var(--muted); white-space: nowrap; }
+  .bar i {
+    align-self: end; width: 70%; height: var(--amount); border-radius: 5px 5px 2px 2px;
+    background: linear-gradient(180deg, var(--l3), var(--l1));
+  }
+  .bar[aria-pressed="true"] i { background: linear-gradient(180deg, var(--l4), var(--l2)); box-shadow: 0 0 12px rgba(143, 245, 204, .3); }
+  .bar span { font-size: .64rem; color: var(--muted); white-space: nowrap; }
   .bar[aria-pressed="true"] span { color: var(--ink); }
-  .commit-selection { font-size: .81rem; min-height: 1.05rem; }
+  .commit-selection { font-size: .7rem; min-height: 1rem; }
   .subject {
-    margin-top: .52rem; font-size: 1.12rem; font-weight: 520; line-height: 1.22;
+    margin-top: .45rem; font-size: 1rem; font-weight: 560; line-height: 1.25; letter-spacing: -.015em;
     overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .commit-meta { margin-top: .34rem; color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
-  .commit-ref { margin-top: .45rem; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; color: var(--muted); font-size: .8rem; }
-  .sha { padding: .1rem .3rem; border-radius: .22rem; background: #262e38; color: var(--ink); }
-  .freshness { margin-top: .37rem; color: var(--muted); font-size: .74rem; }
-  .empty { color: var(--muted); font-size: .85rem; }
+  .commit-meta { margin-top: .3rem; color: var(--ink2); font-size: .74rem; overflow-wrap: anywhere; }
+  .commit-ref { margin-top: .4rem; display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; color: var(--muted); font-size: .7rem; }
+  .sha {
+    padding: .12rem .4rem; border-radius: .35rem; background: rgba(127, 240, 196, .1); color: var(--accent);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .95em;
+  }
+  .freshness { margin-top: .35rem; color: var(--muted); font-size: .64rem; }
+  .empty { color: var(--muted); font-size: .8rem; }
   .bars .empty { grid-column: 1 / -1; align-self: center; }
   @media (max-aspect-ratio: 1/1) {
+    :root { font-size: clamp(12px, 3.8vw, 18px); }
     .shell { grid-template-rows: auto minmax(215px, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+    header { flex-direction: column; align-items: stretch; gap: .5rem; }
+    .stats { justify-content: stretch; }
+    .stat { flex: 1; text-align: start; }
     .map { height: min(100%, 48vw + 2.7rem); }
     .map-content { min-width: 0; gap: 2px; }
     .lower { grid-template-columns: minmax(0, 1fr); }
-    .bars { height: clamp(48px, 13vh, 110px); }
+    .bars { height: clamp(48px, 12vh, 110px); }
     .calendar-heading { flex-wrap: wrap; gap: .35em; }
-    .month, .weekday { font-size: .74rem; }
-    h1 { font-size: 1.6rem; }
-    .year-summary small { max-width: 9em; }
+    .month, .weekday { font-size: .64rem; }
   }
 </style>
 </head>
@@ -133,12 +162,14 @@
 <main class="shell" aria-labelledby="title">
   <header>
     <div>
-      <h1 id="title">GitHub activity</h1>
-      <p class="profile" id="profile" data-login="PRABHMANNAT">@PRABHMANNAT</p>
+      <p class="eyebrow profile" id="profile" data-login="PRABHMANNAT">GitHub · @PRABHMANNAT</p>
+      <h1 id="title">Contributions</h1>
     </div>
-    <div class="year-summary">
-      <strong class="year-total" id="calendar-total">—</strong>
-      <small>Contributions · Past year</small>
+    <div class="stats">
+      <div class="stat primary"><strong class="year-total" id="calendar-total">—</strong><small>Past year</small></div>
+      <div class="stat"><strong id="streak">—</strong><small>Streak</small></div>
+      <div class="stat"><strong id="longest">—</strong><small>Longest</small></div>
+      <div class="stat"><strong id="best">—</strong><small id="best-label">Best day</small></div>
     </div>
   </header>
   <section class="calendar" aria-labelledby="calendar-title">
@@ -277,6 +308,16 @@
       select(current >= 0 ? current : days.length - 1);
       const total = days.reduce((sum, [, count]) => sum + count, 0);
       put("calendar-total", number.format(total));
+      // Streaks count consecutive active days. Today may still be empty, so the current run can end yesterday.
+      let run = 0, longest = 0;
+      for (const [, count] of days) { run = count > 0 ? run + 1 : 0; longest = Math.max(longest, run); }
+      let streak = 0;
+      for (let i = days.length - 1 - (days.at(-1)[1] === 0 ? 1 : 0); i >= 0 && days[i][1] > 0; i--) streak++;
+      const best = days.reduce((top, item) => item[1] > top[1] ? item : top, days[0]);
+      put("streak", countText(streak, "day"));
+      put("longest", countText(longest, "day"));
+      put("best", number.format(best[1]));
+      put("best-label", "Best · " + shortDate.format(Date.parse(best[0])));
     }
 
     function commits(data) {

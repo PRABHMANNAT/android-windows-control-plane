@@ -5,6 +5,12 @@ param()
 $ErrorActionPreference = 'Stop'
 $endpoint = 'http://127.0.0.1:8765/api/settings'
 $html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'codex-usage.html') -Raw -Encoding UTF8
+$font = 'data:font/woff2;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'assets/geist-latin.woff2')))
+$html = $html.Replace('assets/geist-latin.woff2', $font)
+foreach ($icon in 'claude','codex') {
+    $path = "assets/launcher/$icon-color.svg"
+    $html = $html.Replace($path, 'data:image/svg+xml;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $path))))
+}
 $node = Get-Command node.exe
 if ([int](& $node.Source -p 'process.versions.node.split(".")[0]') -lt 18) {
     throw 'The Codex usage collector needs Node.js 18 or newer.'
@@ -37,12 +43,14 @@ $page.widgets = @([pscustomobject]@{
     y = 0
     w = 12
     h = 6
+    upright = @{ x = 0; y = 0; w = 6; h = 12 }
     options = @{ html = $html; transparent = $true }
     appearance = @{ style = 'seamless'; padding = 0; border = $false; shadow = $false }
 })
 $page.enabled = $true
+$page | Add-Member -NotePropertyName upright -NotePropertyValue $true -Force
 $settings.codexBar | Add-Member -NotePropertyName codexLiveQuota -NotePropertyValue $true -Force
-$settings.codexBar.providers = @($settings.codexBar.providers + 'codex' | Select-Object -Unique)
+$settings.codexBar.providers = @($settings.codexBar.providers + @('codex','claude') | Select-Object -Unique)
 
 $directory = Join-Path $env:LOCALAPPDATA 'PhoneBox/dashboard'
 [IO.Directory]::CreateDirectory($directory) | Out-Null
@@ -60,10 +68,10 @@ $launch = "& '$($node.Source.Replace("'", "''"))' '$($collector.Replace("'", "''
 $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" `
     -Argument ('-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -Command "' + $launch + '"')
 Register-ScheduledTask -TaskName 'PhoneBox Codex Usage' -Action $action -Trigger @($logon, $repeat) `
-    -Principal $principal -Settings $taskSettings -Description 'Refreshes the local PhoneBox Codex usage display.' -Force | Out-Null
+    -Principal $principal -Settings $taskSettings -Description 'Refreshes the local PhoneBox Codex and Claude usage display.' -Force | Out-Null
 
 $body = [Text.Encoding]::UTF8.GetBytes(($settings | ConvertTo-Json -Depth 100))
 Invoke-RestMethod -Uri $endpoint -Method Put -Headers @{ 'X-Config-Version' = $version } `
     -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 20 | Out-Null
 Start-ScheduledTask -TaskName 'PhoneBox Codex Usage'
-Write-Output 'Codex usage page installed and refresh scheduled.'
+Write-Output 'Codex and Claude usage page installed and refresh scheduled.'
