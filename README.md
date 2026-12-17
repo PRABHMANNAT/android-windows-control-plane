@@ -32,7 +32,7 @@ The dashboard uses bundled fonts and images. Charts keep one minute of samples i
 
 | Screen | What it shows |
 | --- | --- |
-| World Clock | Large 12-hour clocks, full dates and a 24-hour day track for India and Sydney over full-bleed landmark photos, with the live time difference. The phone handles Sydney daylight saving time. |
+| World Clock | Large 12-hour clocks for India and Sydney, with compact dates and landmark photos below. The phone handles Sydney daylight saving time. |
 | Performance | Overview charts CPU, GPU, memory and GPU temperature over the last minute. Storage & network shows drive C and two transfer rates. |
 | Audio & Media | Switch between microphone, volume and output controls on Audio and the player and app mixer on Playback. |
 | Desktops & Mouse | A wide trackpad with dedicated clicks, editing shortcuts and virtual desktop controls. |

@@ -42,7 +42,7 @@ body.pb-strip:has(#desks){padding-bottom:46px}
 body.pb-strip:has(#desks) #pb-pages{position:absolute;bottom:0;left:0;width:100%;border-radius:14px}
 body.pb-photo main:not(.clocks){background:radial-gradient(ellipse at 22% 20%,#202631,transparent 61%),#050506}
 body.pb-photo #progress{background:#e3ebf6;box-shadow:none}
-body.pb-photo #status,body.pb-photo .presets button,body.pb-photo .gap-chip,body.pb-photo .day,
+body.pb-photo #status,body.pb-photo .presets button,
 body.pb-photo .actions button:not(.primary),body.pb-photo #location{
   background:#14171b68;box-shadow:var(--rim);color:white;backdrop-filter:blur(14px);border:0
 }
@@ -50,9 +50,11 @@ body.pb-photo #location{border-radius:24px;padding:6px 12px}
 body.pb-photo #ends,body.pb-photo #sound{color:#dce3ee}
 body.pb-photo .gallery button[aria-pressed=true]:after{box-shadow:inset 0 0 0 2px #fff}
 body.pb-photo .editor{background:#0c0e12ec;backdrop-filter:blur(16px);z-index:8}
-body.pb-photo .day{padding:10px 14px;border-radius:16px}
-body.pb-photo .clocks{padding:5px;gap:6px;background:black}
-body.pb-photo .clock{border-radius:21px}
+body.pb-photo:has(.clocks) #pb-pages{
+  background:transparent;box-shadow:none;backdrop-filter:none;color:#b9bcc2;top:3px;left:3px
+}
+body.pb-photo:has(.clocks) #pb-pages svg{width:16px;height:16px}
+body.pb-photo:has(.clocks) #pb-pages:active{background:#ffffff1a}
 body #pb-pages{
   display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:0;
   margin:0;padding:0;border:0;border-radius:50%;box-shadow:var(--rim);
