@@ -1,59 +1,42 @@
 # Android–Windows Control Plane
 
-Turn an old Android phone into a USB or Wi-Fi control panel for your Windows laptop. Use it as a trackpad, switch virtual desktops, check GPU temperature, or respond to a Codex permission request while your work stays full-screen.
+Turn an old Android phone into a second control panel for your Windows laptop. Use it as a trackpad, switch virtual desktops, control audio, or check performance and coding usage without leaving the app on your laptop.
 
-Built on [PhoneBox](https://github.com/ersinkoc/phonebox), the project includes 12 screens that adapt to portrait and landscape. Tested on a Xiaomi Redmi 6A with Windows 11.
+The dashboard runs on [PhoneBox](https://github.com/ersinkoc/phonebox) over USB or paired Wi-Fi and adapts to portrait and landscape. The layout was built for PhoneBox 0.11.6. The Glass performance settings and USB trackpad were verified with PhoneBox 0.11.7 on a Xiaomi Redmi 6A and Windows 11.
 
-![All pages in landscape](assets/all-pages-preview.png)
+[First-time setup](#first-time-setup) · [Update an existing dashboard](#update-an-existing-dashboard) · [Screens](#screens) · [Troubleshooting](#troubleshooting)
 
-Tap the four-square button to open **All pages**. Pick a screen or tap **Back** to return. The picker is a PhoneBox subpage, so it stays out of normal swiping and rotation. The original PhoneBox overview remains accessible by long-pressing an empty native page margin.
+![Glass dashboard in landscape with the twelve screens in the All pages picker](assets/all-pages-preview.png)
 
-![Performance preview with recorded laptop readings](assets/laptop-preview.png)
+## Update an existing dashboard
 
-## How it works
+If Glass is already installed, run these commands from your existing checkout while the PhoneBox agent is running. Your phone picks up the settings from the Windows agent.
 
-The Windows agent collects system metrics and runs the actions you choose. The phone renders the dashboard and sends touch input back over the paired connection.
-
-```mermaid
-flowchart LR
-    Metrics["Windows system metrics"] --> Agent["PhoneBox agent"]
-    Collectors["Node.js collectors and PowerShell scripts"] -->|Local HTTP| Agent
-    Agent -->|Telemetry and alerts| Panel["Android dashboard"]
-    Panel -->|Gestures and shortcut IDs| Agent
-    Agent -->|Mouse and keyboard input| Windows["Active Windows app"]
-    Agent <-->|Permission requests and decisions| Codex["Codex hook"]
+```powershell
+git pull --ff-only
+node .\Install-Lite.cjs --glass
 ```
 
-For example, tapping **Copy** sends a shortcut ID to the agent. The agent presses Ctrl+C in the active Windows app. **Paste** works the same way with Ctrl+V, so the clipboard contents stay on the laptop.
+| Mode | Command | Result |
+| --- | --- | --- |
+| Glass with performance settings | `node .\Install-Lite.cjs --glass` | Keeps the translucent cards, gradients, wallpaper, and photo screens. Reduces blur over dashboard gradients and decorative motion. The trackpad gets more usable space and easier-to-tap controls. |
+| Lite | `node .\Install-Lite.cjs` | Keeps the same trackpad improvements and uses solid, high-contrast panels without live blur in dashboard widgets. |
+| Remove performance settings | `node .\Install-Lite.cjs --off` | Removes the performance styling and restores the previous display and trackpad settings. |
 
-The dashboard uses bundled fonts and images. Charts keep one minute of samples in memory while open. The laptop handles internet access for public feeds, site checks, and Vercel status.
+Both performance modes use PhoneBox's slide transition for page changes. The selected mode applies to all connected panels. If you rerun the Glass installer or replace a dashboard widget, reapply the mode afterward. [Performance installer](Install-Lite.cjs)
 
-## Screens
+## First-time setup
 
-| Screen | What it shows |
-| --- | --- |
-| World Clock | Large 12-hour clocks for India and Sydney, with compact dates and landmark photos below. The phone handles Sydney daylight saving time. |
-| Performance | Overview charts CPU, GPU, memory and GPU temperature over the last minute. Storage & network shows drive C and two transfer rates. |
-| Audio & Media | Switch between microphone, volume and output controls on Audio and the player and app mixer on Playback. |
-| Desktops & Mouse | A wide trackpad with dedicated clicks, editing shortcuts and virtual desktop controls. |
-| Laptop Controls | Twelve app-style Windows shortcuts with their key combinations, including capture, display recovery, notifications, and closing apps. A tab bar links the four control pages. |
-| AI & Apps | Sixteen shortcuts to installed Windows apps and AI websites, with an editable grid. |
-| Web Hub | Websites and Projects have separate tabs and independent visibility settings. |
-| Usage | Matching Codex and Claude rings show remaining allowances. When Claude quota is unavailable, switch between 24 hours and 7 days of local Claude Code tokens, including cache reads and writes. Tap **Resets** for the public Codex feed. |
-| GitHub | A public profile contribution heatmap with current and longest streaks, seven days of public commits, and recent commit details. |
-| Notifications | Windows toast notifications and live coding sessions. A trusted Codex hook lets you allow or deny individual permission requests on the phone. |
-| Services | Website availability and optional Vercel production deployment status. |
-| Focus Timer | A countdown with five presets, custom durations, an end-time readout, and a gallery of the Five Takhts. |
+### 1. Connect the phone
 
-## Set up the USB connection
+Install the PhoneBox Windows agent and Android app. On the laptop, have Git, PowerShell 7, and Node.js 18 or newer available. [PhoneBox releases](https://github.com/ersinkoc/phonebox/releases) · [PhoneBox setup guide](https://github.com/ersinkoc/phonebox/blob/v0.11.7/docs/SETUP.md)
 
-1. Install the Windows agent and Android app from the official [PhoneBox releases](https://github.com/ersinkoc/phonebox/releases). The glass dashboard targets PhoneBox 0.11.6. [PhoneBox installation guide](https://github.com/ersinkoc/phonebox#install)
-2. Enable USB debugging on the phone, connect it, and confirm the laptop's debugging prompt on the phone. Run `adb devices` and confirm it shows the phone as `device`.
-3. Open PhoneBox and check that the agent and panel can communicate. The scripts use `http://127.0.0.1:8765`. For wireless use, enable Wi-Fi in PhoneBox settings and pair the phone while USB is connected. Check the connection after unplugging on the same Wi-Fi.
+- **USB** — Use a data cable, enable USB debugging under Android's Developer options, and accept the authorization prompt on the phone. Open the PhoneBox app and check that it connects. If you have `adb` on your PATH, `adb devices` should list the phone as `device`.
+- **Wi-Fi** — In the Windows agent, enable Wi-Fi under **Settings → General → Wi-Fi & Tailscale**, save, then restart when prompted. Choose **Pair a phone over Wi-Fi**, scan the QR code, and confirm the matching code. [PhoneBox connection guide](https://github.com/ersinkoc/phonebox/blob/v0.11.7/docs/SETUP.md#wi-fi--tailscale)
 
-## Install the screens
+### 2. Install the screens
 
-Run the installers you want from a PowerShell 7 session while PhoneBox is running. The usage and GitHub collectors also require Node.js 18 or newer. Replace the GitHub login with the public profile you want to display.
+Run the commands from PowerShell while the Windows agent is running at `http://127.0.0.1:8765`. Replace `PRABHMANNAT` in `-Login` with the public GitHub profile you want to display. Omit the notifications installer if you do not want to mirror Windows notifications. The Services page is [configured separately](#services).
 
 ```powershell
 git clone https://github.com/PRABHMANNAT/android-windows-control-plane.git
@@ -69,95 +52,100 @@ pwsh -NoProfile -File .\Install-CodexUsage.ps1
 pwsh -NoProfile -File .\Install-GitHubActivity.ps1 -Login PRABHMANNAT
 pwsh -NoProfile -File .\Install-Notifications.ps1
 pwsh -NoProfile -File .\Install-FocusTimer.ps1
-pwsh -NoProfile -File .\Install-ResponsiveLayout.ps1
-node .\Install-Glass.cjs
 ```
 
-## Glass dashboard
+### 3. Apply the layout and Glass
 
-Run [Install-Glass.cjs](Install-Glass.cjs) with Node.js 18+ after the page installers and responsive layout. It needs the Audio & Media layouts from Install-ControlDeck. It embeds [obsidian.css](obsidian.css) into the HTML widgets, styles native cards, and replaces the small dot bar with [All pages](all-pages.html). It preserves an existing wallpaper. With no wallpaper it installs the dark gradient from `assets/obsidian.png`. The installer saves the previous layouts and display preferences locally under `%LOCALAPPDATA%\PhoneBox\dashboard\pre-obsidian-*.json`.
-
-After reinstalling screens or changing page titles or order, rerun the responsive layout and then the glass installer to refresh navigation. The installer targets the twelve dashboard screens listed above. It stops if an unfamiliar main page is enabled.
-
-## Dashboard performance settings
-
-With PhoneBox running, apply these settings after installing the Glass dashboard. Glass keeps the original translucent panels, gradients, wallpaper, and photo screens. This option reduces blur over dashboard gradients and removes decorative widget motion. It gives the trackpad more usable space and makes its controls easier to tap. It also uses PhoneBox's slide transition for page changes. The setting applies to all connected panels.
+In the PhoneBox settings under **Pages**, disable any enabled main pages outside this dashboard before applying Glass. The Glass installer stops when it finds an enabled main page it does not recognize. Run the layout installer first, the Glass installer second, then enable the optional Glass performance settings.
 
 ```powershell
+pwsh -NoProfile -File .\Install-ResponsiveLayout.ps1
+node .\Install-Glass.cjs
 node .\Install-Lite.cjs --glass
 ```
 
-Run `node .\Install-Lite.cjs` for the optional solid-panel Lite mode, or `node .\Install-Lite.cjs --off` to remove the performance settings and restore your previous display and trackpad settings. If you reinstall Glass or replace a dashboard widget, rerun the command for the mode you use.
+On the phone, tap the four-square button to open **All pages**, then choose **Desktops & Mouse** and swipe the trackpad to check that the Windows cursor moves. Tap **Back** in the picker to return to the previous page. The picker stays out of the regular swipe order. Long-press an empty native page margin to open PhoneBox's own overview.
 
-## Portrait and landscape
+## Screens
 
-Run [Install-ResponsiveLayout.ps1](Install-ResponsiveLayout.ps1) before the glass installer. It enables automatic rotation in PhoneBox and assigns portrait positions to the installed dashboard widgets. To lock the panel, run the script with `-Orientation portrait` or `-Orientation landscape`. Use `-Orientation auto` to follow the phone again.
+| Screen | What you can do |
+| --- | --- |
+| World Clock | Read the 12-hour clocks for India and Sydney. The phone handles Sydney daylight saving time. |
+| Performance | Chart the last minute of CPU, GPU, memory, and GPU temperature. Open **Storage & network** for drive C and transfer rates. |
+| Audio & Media | Control the microphone, volume, and output device. Switch to **Playback** for the active player and per-app mixer. |
+| Desktops & Mouse | Move the pointer, scroll, click, edit, and switch virtual desktops. |
+| Laptop Controls | Open Windows Settings, take a screenshot, lock the PC, or use other Windows shortcuts. |
+| AI & Apps | Launch desktop apps or AI sites from an editable grid. |
+| Web Hub | Open websites and project links in the laptop's browser. Each tab has its own saved tile selection. |
+| Usage | Check Codex and Claude allowance rings. When Claude quota is unavailable, see local Claude Code token totals for 24 hours or seven days. |
+| GitHub | View public contributions, streaks, and a seven-day commit summary for a GitHub profile. |
+| Notifications | Read new Windows toast notifications and view coding sessions. Optionally respond to Codex permission prompts. |
+| Services | Check site availability and optionally show Vercel production deployment status. |
+| Focus Timer | Start a focus session or break, set a custom countdown, and browse photos of the Five Takhts. |
 
-In portrait, India sits above Sydney, the performance graph sits above its metric selector, and the contribution calendar wraps into two bands. Laptop Controls uses three columns. The launchers keep their saved visibility settings across both layouts. The trackpad sits above two rows of buttons in portrait and beside two columns on the left in landscape.
+## Using the dashboard
 
-The clock installer makes World Clock the first page and the home screen. The laptop installer combines Desk and Storage & Network into Performance. Tap CPU, GPU, Memory or GPU temp to switch the large graph while keeping the last minute of samples. The installers embed `glass.css` for offline display. The GPU chart automatically scales to the last minute’s peak. Each chart shows its range along the bottom. Open `clock.html` in a browser to preview the clocks. [Storage & Network preview](assets/storage-network-preview.png)
+### Laptop controls
 
-Use a local portrait WebP for the India clock with `pwsh -NoProfile -File .\Install-ClockPage.ps1 -GoldenTempleWebp "C:\path\to\temple.webp"`. PhoneBox embeds the file in the clock page for offline display.
+- **Trackpad** — Slide to move the pointer, tap to click, and hold then move to drag. Use two fingers or the right edge to scroll, or tap with two fingers to right-click. **Desks** opens the virtual desktop controls. **More** opens app switching and additional keys. The dedicated click buttons use the [local C# helper](MouseClick.cs).
+- **Audio & Media** — Use **Audio** for the default microphone, volume, and sound output. Use **Playback** for media and the app mixer. Switching tabs can briefly reload the shared page for connected phones. [PhoneBox Control Deck](https://github.com/ersinkoc/phonebox/blob/v0.11.7/docs/GUIDE.md#control-deck)
+- **Laptop Controls** — The shortcut cards show their key combinations. Lock, Reset Display, and Close Apps require confirmation. Close Apps asks eligible visible windows to close normally, so apps can still show save prompts. [Laptop Controls preview](assets/laptop-controls-preview.png)
+- **Launchers** — On **AI & Apps** or **Web Hub**, use **Edit** and **Save** to choose which tiles appear. Website shortcuts open in the Windows browser using its existing sign-ins.
 
-## Control the laptop
+### Clocks, layout, and focus
 
-![Laptop Controls preview with twelve illustrated shortcuts in two rows](assets/laptop-controls-preview.png)
+- **Orientation** — The layout installer defaults to `-Orientation auto`. Use `-Orientation portrait` or `-Orientation landscape` with [Install-ResponsiveLayout.ps1](Install-ResponsiveLayout.ps1) to lock it. In portrait, the trackpad sits above the shortcuts and the India and Sydney clocks stack vertically.
+- **World Clock** — The installer makes this the home screen. To use your own India clock photo, run `pwsh -NoProfile -File .\Install-ClockPage.ps1 -GoldenTempleWebp 'C:\path\to\temple.webp'`. The photo is embedded for offline display.
+- **Performance** — Tap a metric to change the chart while keeping its recent samples. [Performance preview](assets/laptop-preview.png) · [Storage and network preview](assets/storage-network-preview.png)
+- **Focus Timer** — Pick a preset such as **25 min** or **5 min**, or enter a custom duration. Pause a running timer to change its length. The bell enables a completion sound. Leave the page open to hear it. The photo rotates every 15 seconds while the page is visible. Use the pause button on the photo to hold it without pausing the timer.
+- **Desk display** — Enable **Keep awake** and **Open on connect** in PhoneBox if you want the phone to stay ready. For steady brightness, use a manual Android brightness level and review PhoneBox's automatic brightness, Night mode, and **Idle dim** settings. [PhoneBox display guide](https://github.com/ersinkoc/phonebox/blob/v0.11.7/docs/GUIDE.md)
 
-**Desktops & Mouse** requires Control Deck. Slide on the trackpad to move, tap to click, hold and move to drag, or scroll with two fingers or the right edge. Tap with two fingers to right-click.
+### Codex permission prompts
 
-The first group has Copy, Paste, Select all, Undo and Redo. Tap **Desks** for virtual desktops, Task View and Media, then **Edit** to return. The second has left, right, double and middle clicks plus Back. Tap **More** for app switching, Enter, Escape, Forward and Laptop Controls. **Mouse** restores the click buttons.
+To opt in, run `pwsh -NoProfile -File .\Install-Notifications.ps1 -EnableCodexApprovals`. Open a new Codex session and review the PhoneBox `PermissionRequest` hook under **Settings → Hooks** or `/hooks` in the CLI. The connected phone shows **Allow** and **Deny** for supported requests. If the phone is unavailable or the request expires, Codex falls back to its normal prompt. The notification inbox mirrors new toast text and its **Clear** button clears the phone inbox. [PhoneBox permission prompt guide](https://github.com/ersinkoc/phonebox/blob/v0.11.7/docs/GUIDE.md#ai-agent-permission-prompts)
 
-The installer enables PhoneBox mouse input and builds [MouseClick.cs](MouseClick.cs) with the Windows .NET Framework compiler. The local helper runs once per click and exits. Copy and Paste use the Windows clipboard through Ctrl+C and Ctrl+V.
+### Services
 
-The Control Deck installer uses Node.js 18+ to switch between two native widget layouts on **Audio & Media**. It installs the layouts and `Switch-AudioTab.cjs` in the local dashboard folder. Changing tabs updates the shared page for all connected phones and can briefly reload the dashboard. On **Audio**, **Microphone** toggles the default input and displays its mute state. **Volume** follows the default playback output. Switch to headphones or another device from **Audio output** when Windows lists it.
-
-On **Playback**, control the active player, adjust individual audio sessions in **App mixer**, or open Windows **Sound settings**. Swipe to **Laptop Controls** for Windows shortcuts. Tap **Lock PC**, then **Confirm lock**, to lock the laptop. [PhoneBox Control Deck](https://github.com/ersinkoc/phonebox/blob/v0.10.20/docs/CONTROL-DECK.md)
-
-**Laptop Controls** keeps twelve shortcuts in a single landscape grid. All twelve icons come from one local SVG embedded by the installer. **Settings** opens Windows Settings. **Screenshot** uses Win + PrtSc to save a full-screen capture on Windows. **Reset Display** sends Win + Ctrl + Shift + B after confirmation. [Windows keyboard shortcuts](https://support.microsoft.com/en-us/accessibility/windows/keyboard-shortcuts-in-windows) · [Microsoft display recovery guide](https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows)
-
-**Close Apps** asks for a second tap, then requests a normal close for eligible visible app windows in the current session. PhoneBox and Windows shell components stay available. Apps may show their own save prompts, and Windows can block close requests to elevated windows. [How Windows closes app windows](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-close)
-
-**AI & Apps** sits after **Laptop Controls**. **Daily** puts Codex, ChatGPT Web, Terminal, Gemini, Grok, and Qwen on the left. **More apps** holds the other shortcuts. Tap a tile to open the app or website in Windows. Use **Edit** and **Save** to show or hide tiles. PhoneBox stores that selection on the laptop and embeds the graphics locally. [Lobe Icons license](assets/launcher/lobe-icons-LICENSE.txt) · [Devicon license](assets/launcher/devicon-LICENSE.txt)
-
-**Web Hub** sits after **AI & Apps**. Either launcher installer option, `Websites` or `Projects`, installs both tabs. Select **Websites** to open the browser grid. Its thirteen tiles open websites in the Windows browser using its existing sign-ins. **Edit** and **Save** apply to this screen's shortcuts independently. The tile icons are bundled as local SVGs. [SVG Logos](https://iconify.design/docs/icons/icon-sets/logos/) · [Outlook icon license](assets/websites/vscode-icons-LICENSE.txt)
-
-The **Projects** tab uses an illustrated icon for each shortcut. The main sites show their domains, and the additional project tiles show either a custom domain or a Vercel label.
-
-## Approve Codex requests from the phone
-
-Run `pwsh -NoProfile -File .\Install-Notifications.ps1 -EnableCodexApprovals`, then open a new Codex chat and review the PhoneBox `PermissionRequest` hook under **Settings → Hooks** or `/hooks` in the CLI. The connected phone shows **Allow** and **Deny** for supported requests. Codex falls back to its normal prompt if the phone is unavailable or the request expires. [PhoneBox permission prompt guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md#ai-agent-permission-prompts)
-
-The Windows notification bridge uses Windows notification access and starts at sign-in. The inbox mirrors new toast text. **Clear** clears the phone's inbox. Actions on other Windows apps and the original notifications stay in Windows.
-
-## Focus Timer
-
-Run [Install-FocusTimer.ps1](Install-FocusTimer.ps1) to replace the original Today page in place. The installer backs up its layout under `%LOCALAPPDATA%\PhoneBox\dashboard` and leaves Outlook and the checklist data alone. If the page is absent, the installer adds a new screen.
-
-Choose **25 min** for a focus session and **5 min** for a break. You start each session yourself. The other presets are **45 min**, **1 hr**, and **90 min**. Tap **Custom** to set a duration from one second to 23 hours, 59 minutes and 59 seconds. Hold a plus or minus button to advance quickly. Pause a running session to change its length. Reset returns to the selected duration.
-
-The photo changes every 15 seconds while this screen is visible. Each of the Five Takhts has one photo. Tap its thumbnail to jump to it. The Golden Temple clock tower appears once per rotation as a separate background. Use the small pause button on the photo to hold the current view independently of the countdown. The slideshow resumes when the screen reloads. The bell enables a short completion chime, muted by default. Keep the page open for sound. The timer saves its deadline, last manually selected Takht and sound preference to the local agent.
-
-The installer embeds all six photos for offline use. The timer frames each photo to fit the available space in portrait and landscape.
-
-## Add Services
-
-- For **Services**, add a PhoneBox **Website status** widget with the URLs you want to check. Add a **Command** widget for [Get-VercelProductionStatus.ps1](examples/Get-VercelProductionStatus.ps1) using its absolute path, your Vercel project IDs, and a team ID if the projects belong to a team. The helper expects an installed, signed-in Vercel CLI and only lists deployments. [Vercel CLI API command](https://vercel.com/docs/cli/api)
-- For **weather and controls**, add PhoneBox's native Weather widget to any page. Add the laptop shortcuts you want available on the connected phone. [PhoneBox widgets and controls](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
-
-Enter this command in the deployment widget using your own path and IDs. A 10-minute refresh is enough for a desk display.
+Add a native **Website status** widget in PhoneBox with the URLs you want to check. To show Vercel production status, add a **Command** widget and point it at the bundled helper with an absolute path. It uses your signed-in Vercel CLI to read deployment status. Include `-TeamId` for team projects. [Vercel helper](examples/Get-VercelProductionStatus.ps1) · [Vercel CLI API command](https://vercel.com/docs/cli/api)
 
 ```powershell
 & 'C:\path\to\android-windows-control-plane\examples\Get-VercelProductionStatus.ps1' -ProjectId 'prj_first','prj_second' -TeamId 'team_example'
 ```
 
-## Keep the panel on
+The Glass installer recognizes an existing Services page with ID `services` and widget IDs `uptime`, `deploys`, and `activity`. If you build a different Services layout, leave that page disabled when running the Glass installer.
 
-Enable PhoneBox's **Keep awake** and **Open on connect** options in either orientation. For steady brightness, choose a manual brightness level on Android, turn off PhoneBox's automatic brightness and Night mode, and set **Idle dim** to `0`. Use PhoneBox's Windows startup option or start the agent at Windows sign-in. [PhoneBox display and startup guide](https://github.com/ersinkoc/phonebox/blob/main/docs/GUIDE.md)
+## Troubleshooting
 
-## Data and credits
+| Symptom | Check |
+| --- | --- |
+| An installer cannot reach the agent | Open `http://127.0.0.1:8765` on the laptop. Start the Windows agent if its settings page is unavailable. |
+| The phone does not connect over USB | Try a data cable and check the debugging prompt on the phone. If `adb devices` says `unauthorized`, accept the prompt on the phone and check again. |
+| Glass reports `Unrecognized page` or `Unexpected layout` | Disable unfamiliar main pages in PhoneBox settings. If you customized Services or Notifications, check the page and widget IDs against the expected layout before rerunning Glass. [Glass installer](Install-Glass.cjs) |
+| Glass styling is missing after reinstalling a page | Rerun the layout and Glass installers, then reapply the performance mode. Glass saves its previous layouts under `%LOCALAPPDATA%\PhoneBox\dashboard\pre-obsidian-*.json`. |
 
-- Focus Timer uses [Akal Takht Sahib at night](https://commons.wikimedia.org/wiki/File:2017_illuminated_Akal_Takht_west_side_entrance_Golden_temple_Amritsar.jpg) by Ms Sarah Welch, via Wikimedia Commons under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app frames the 960-pixel preview to fit the screen. The other five photos are from the project owner's selections.
-- The usage collector reads Claude Code message usage from `~/.claude/projects` and sends only aggregate token counts and the sample time to the local agent for the fallback display. It refreshes at sign-in and every 15 minutes. The Codex collector keeps two days of quota samples on the laptop. Its daily budget estimates how much allowance can be used per day until the next reset. The public feed refreshes at sign-in and every 15 minutes. A reset announcement may apply only to the accounts and limits named in the notice. [NextReset dataset](https://nextreset.org/developers/#dataset-codex) · [OpenAI Codex reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
-- The GitHub collector refreshes at sign-in and hourly using public data. The contribution calendar includes multiple kinds of activity. The commit chart uses indexed default-branch commits by author date in UTC. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
-- Geist is bundled for offline rendering under the [SIL Open Font License](assets/geist-OFL.txt).
-- The bundled clock photos are by Raavimohantydelhi and Tim Sheerman-Chase. [Golden Temple original and CC BY-SA 4.0 license](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [Sydney Opera House original and CC BY 2.0 license](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg)
+## How it works
+
+```mermaid
+flowchart LR
+    Metrics["Windows system metrics"] --> Agent["PhoneBox Windows agent"]
+    Collectors["Node.js collectors and PowerShell scripts"] -->|Local HTTP| Agent
+    Agent -->|Metrics and alerts| Panel["Android dashboard"]
+    Panel -->|Touch input and shortcut IDs| Agent
+    Agent -->|Mouse and keyboard input| Windows["Active Windows app"]
+    Agent <-->|Permission requests and decisions| Codex["Optional Codex hook"]
+```
+
+Fonts and images are bundled for offline rendering. The laptop fetches public feeds, site checks, and Vercel status. Copy and Paste send Windows keyboard shortcuts, so the clipboard contents stay on the laptop.
+
+The usage collector sends aggregate Claude Code token counts and sample times from `~/.claude/projects` to the local agent for the fallback display. It refreshes at sign-in and every 15 minutes. The Codex collector keeps two days of quota samples on the laptop. The public Codex reset feed refreshes at sign-in and every 15 minutes. [NextReset dataset](https://nextreset.org/developers/#dataset-codex) · [OpenAI Codex reset guide](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex)
+
+The GitHub collector refreshes at sign-in and hourly using public data. Contributions include multiple kinds of activity. The commit chart uses indexed default-branch commits by author date in UTC. [Profile contributions](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) · [Commit search](https://docs.github.com/en/search-github/searching-on-github/searching-commits)
+
+Run `node --test glass.test.cjs lite.test.cjs` to check the Glass and performance installers without updating a connected phone.
+
+## Credits
+
+- Focus Timer uses a framed preview of [Akal Takht Sahib at night](https://commons.wikimedia.org/wiki/File:2017_illuminated_Akal_Takht_west_side_entrance_Golden_temple_Amritsar.jpg) by Ms Sarah Welch via Wikimedia Commons under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The other five photos are the project owner's selections.
+- The clock photos are by Raavimohantydelhi and Tim Sheerman-Chase. [Golden Temple original and CC BY-SA 4.0 license](https://commons.wikimedia.org/wiki/File:Harmandir_Sahib_Glowing_Golden_Temple.jpg) · [Sydney Opera House original and CC BY 2.0 license](https://commons.wikimedia.org/wiki/File:Sydney_Opera_House,_Bennelong_Point,_Sydney,_NSW,_Australia_-_2006.jpg)
+- Geist is bundled under the [SIL Open Font License](assets/geist-OFL.txt).
+- The launchers use [Lobe Icons](assets/launcher/lobe-icons-LICENSE.txt), [Devicon](assets/launcher/devicon-LICENSE.txt), [SVG Logos](https://icon-sets.iconify.design/logos/), and the [Outlook icon](assets/websites/vscode-icons-LICENSE.txt).
