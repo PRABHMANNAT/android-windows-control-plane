@@ -79,6 +79,16 @@ Run [Install-Glass.cjs](Install-Glass.cjs) with Node.js 18+ after the page insta
 
 After reinstalling screens or changing page titles or order, rerun the responsive layout and then the glass installer to refresh navigation. The installer targets the twelve dashboard screens listed above. It stops if an unfamiliar main page is enabled.
 
+## Lite mode
+
+With PhoneBox running, apply Lite mode after installing the Glass dashboard. It uses solid panels, turns off decorative blur and motion in the dashboard widgets, and gives the trackpad more usable space by reducing its padding. It also uses PhoneBox's slide transition for page changes. The setting applies to all connected panels.
+
+```powershell
+node .\Install-Lite.cjs
+```
+
+Run `node .\Install-Lite.cjs --off` to remove the Lite styling and restore the previous display and trackpad settings. If you reinstall Glass or replace a dashboard widget, rerun the Lite installer to style the new widgets.
+
 ## Portrait and landscape
 
 Run [Install-ResponsiveLayout.ps1](Install-ResponsiveLayout.ps1) before the glass installer. It enables automatic rotation in PhoneBox and assigns portrait positions to the installed dashboard widgets. To lock the panel, run the script with `-Orientation portrait` or `-Orientation landscape`. Use `-Orientation auto` to follow the phone again.
