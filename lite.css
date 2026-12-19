@@ -10,8 +10,6 @@ body {
 *, *::before, *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  animation: none !important;
-  transition: none !important;
 }
 
 body.pb-screen, body.pb-screen.hub, body.pb-screen[data-view=system],
@@ -31,7 +29,6 @@ body #pb-dock #skyfall, body.pb-photo #pb-dock #skyfall {
 }
 
 body.pb-strip :is(#edit, #desks, #mouse, #more) button {
-  font-size: 11px;
   border-radius: 10px;
 }
 
@@ -47,10 +44,6 @@ body.pb-strip :is(#edit, #desks, #mouse, #more) button.primary {
   box-shadow: none;
 }
 
-body button:active, body #pb-dock #skyfall:active, body #pb-dock #skyfall.pressed {
-  transform: none;
-}
-
 body.pb-strip :is(#edit, #desks, #mouse, #more) button:active,
 body.pb-screen nav[aria-label="Choose a page"] button:active,
 body #pb-pages:active, body #pb-dock #skyfall:active, body #pb-dock #skyfall.pressed {
@@ -58,25 +51,5 @@ body #pb-pages:active, body #pb-dock #skyfall:active, body #pb-dock #skyfall.pre
   color: white;
 }
 
-/* The desktop widget gets rows when wide (portrait panel) and columns when tall. */
-body.pb-strip:has(#desks) { gap: 4px; padding-bottom: 48px; }
-body.pb-strip:has(#desks) nav { gap: 4px; }
-body.pb-strip:has(#desks) #pb-pages,
-body.pb-strip:has(#desks) #pb-dock #skyfall { height: 44px; }
-@media (min-aspect-ratio: 2/1) {
-  body.pb-strip :is(#edit, #desks, #mouse, #more) button { gap: 2px; }
-  body.pb-strip :is(#edit, #desks, #mouse, #more) button svg {
-    width: min(6vw, 15vh);
-    height: min(6vw, 15vh);
-  }
-}
-
 body.pb-screen:has(nav[aria-label="Choose a page"]) nav { gap: 8px; }
 body.pb-screen nav[aria-label="Choose a page"] button { border-radius: 12px; }
-@media (min-height: 240px) {
-  body.pb-photo:has(.clocks) #pb-pages,
-  body.pb-photo:has(.clocks) #pb-dock #pb-pages {
-    width: 44px;
-    height: 44px;
-  }
-}

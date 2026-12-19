@@ -4,9 +4,11 @@ const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 
 const api = "http://127.0.0.1:8765/api/settings";
-const css = fs.readFileSync(path.join(__dirname, "lite.css"), "utf8");
-const layer = `<!--pb-lite-start--><style>${css}</style><!--pb-lite-end-->`;
-const displayChanges = { pageAnimation: "slide", noShadows: true };
+const readStyle = file => fs.readFileSync(path.join(__dirname, file), "utf8");
+const sharedCss = readStyle("performance.css");
+const themes = { lite: readStyle("lite.css"), glass: readStyle("glass-performance.css") };
+const navigationChanges = { pageAnimation: "slide" };
+const shadowChanges = { noShadows: true };
 const pageChanges = { pagePadding: 6 };
 const padChanges = { padding: 8 };
 
@@ -23,7 +25,7 @@ function takeFields(object, changes) {
 function snapshot(settings) {
   const { page, trackpad } = desktopParts(settings);
   return {
-    display: takeFields(settings.display, displayChanges),
+    display: takeFields(settings.display, { ...navigationChanges, ...shadowChanges }),
     page: takeFields(page, pageChanges),
     trackpad: takeFields(trackpad, padChanges),
   };
@@ -42,7 +44,9 @@ function setFields(object, changes, enabled, before) {
   }
 }
 
-function apply(settings, tabs, enabled, before) {
+function apply(settings, tabs, mode, before) {
+  const enabled = mode !== "off";
+  const layer = `<!--pb-lite-start--><style data-pb-mode="${mode}">${sharedCss}\n${themes[mode]}</style><!--pb-lite-end-->`;
   const groups = [...settings.pages.map(page => page.widgets), ...Object.values(tabs)];
   let styled = 0;
   for (const widget of groups.flat()) {
@@ -56,10 +60,11 @@ function apply(settings, tabs, enabled, before) {
       widget.options.html = original;
     }
   }
-  if (enabled && !styled) throw new Error("Install the Glass dashboard before enabling Lite mode.");
+  if (enabled && !styled) throw new Error("Install the Glass dashboard before applying the performance settings.");
 
   const { page, trackpad } = desktopParts(settings);
-  setFields(settings.display, displayChanges, enabled, before?.display);
+  setFields(settings.display, navigationChanges, enabled, before?.display);
+  setFields(settings.display, shadowChanges, mode === "lite", before?.display);
   setFields(page, pageChanges, enabled, before?.page);
   setFields(trackpad, padChanges, enabled, before?.trackpad);
   return styled;
@@ -84,10 +89,11 @@ function replaceFile(file, text) {
 }
 
 async function install(args) {
-  if (args.length && (args.length !== 1 || args[0] !== "--off")) {
-    throw new Error("Usage: node Install-Lite.cjs [--off]");
+  if (args.length > 1 || (args.length === 1 && !["--glass", "--off"].includes(args[0]))) {
+    throw new Error("Usage: node Install-Lite.cjs [--glass | --off]");
   }
-  const enabled = !args.length;
+  const mode = args[0]?.slice(2) ?? "lite";
+  const enabled = mode !== "off";
   const dir = path.join(process.env.LOCALAPPDATA, "PhoneBox", "dashboard");
   const settingsResponse = await fetch(api, { signal: AbortSignal.timeout(8000) });
   const version = settingsResponse.headers.get("X-Config-Version");
@@ -99,7 +105,7 @@ async function install(args) {
   const tabs = originalTabs ? JSON.parse(originalTabs.replace(/^\uFEFF/, "")) : {};
   const saved = readOptional(restoreFile);
   const before = saved ? JSON.parse(saved) : snapshot(settings);
-  const count = apply(settings, tabs, enabled, saved ? before : undefined);
+  const count = apply(settings, tabs, mode, saved ? before : undefined);
   const updatedTabs = originalTabs && JSON.stringify(tabs);
 
   // Switch-AudioTab reads its saved layouts, so update them along with the live layout.
@@ -117,7 +123,8 @@ async function install(args) {
     throw new Error(`PhoneBox rejected the settings update (${result.status}).`);
   }
   if (!enabled) fs.rmSync(restoreFile, { force: true });
-  console.log(enabled ? `Lite mode enabled for ${count} widget layouts.` : "Lite mode disabled.");
+  const labels = { glass: "Glass with performance settings", lite: "Lite mode" };
+  console.log(enabled ? `${labels[mode]} applied to ${count} widget layouts.` : "Dashboard performance settings removed.");
 }
 
 if (require.main === module) {

@@ -1,0 +1,6 @@
+/* Keep the glass surfaces and wallpaper. Use a lighter blur over the dashboard gradients. */
+body.pb-screen :is(.frost, .action-grid, .groups.flat, .groups .group, .calendar, .card, .panel),
+body.pb-screen nav[aria-label="Choose a page"] button {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
